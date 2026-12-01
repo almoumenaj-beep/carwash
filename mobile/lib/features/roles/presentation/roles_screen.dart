@@ -6,6 +6,7 @@ import '../../../core/auth/can.dart';
 import '../../../core/auth/route_permissions.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../data/roles_repository.dart';
 
 class RolesScreen extends ConsumerWidget {
@@ -16,7 +17,7 @@ class RolesScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.rolesTitle)),
+      appBar: AppBar(leading: const ShellMenuButton(), title: Text(l10n.rolesTitle)),
       floatingActionButton: Can(
         anyOf: const [Permissions.rolesManage],
         child: FloatingActionButton.extended(

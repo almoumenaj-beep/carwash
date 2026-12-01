@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../data/staff_repository.dart';
 import '../domain/staff_member.dart';
 
@@ -15,7 +16,7 @@ class StaffScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.staffTitle)),
+      appBar: AppBar(leading: const ShellMenuButton(), title: Text(l10n.staffTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/staff/new'),
         icon: const Icon(Icons.person_add_alt),

@@ -1094,11 +1094,41 @@ abstract class AppLocalizations {
   /// **'Check cars in and follow them through the wash'**
   String get queueSubtitle;
 
+  /// No description provided for @queueTotalInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cars'**
+  String get queueTotalInside;
+
+  /// No description provided for @queueDelayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delayed'**
+  String get queueDelayed;
+
+  /// No description provided for @arrivedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get arrivedAt;
+
+  /// No description provided for @queueTabWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get queueTabWaiting;
+
   /// No description provided for @queueTabWashing.
   ///
   /// In en, this message translates to:
   /// **'Washing'**
   String get queueTabWashing;
+
+  /// No description provided for @queueTabQualityCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'QC'**
+  String get queueTabQualityCheck;
 
   /// No description provided for @queueTabToday.
   ///

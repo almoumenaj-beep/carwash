@@ -579,7 +579,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get queueSubtitle => 'استقبال السيارات ومتابعتها حتى التسليم';
 
   @override
-  String get queueTabWashing => 'قيد الغسيل';
+  String get queueTotalInside => 'إجمالي السيارات';
+
+  @override
+  String get queueDelayed => 'متأخرة';
+
+  @override
+  String get arrivedAt => 'الوصول';
+
+  @override
+  String get queueTabWaiting => 'انتظار';
+
+  @override
+  String get queueTabWashing => 'غسيل';
+
+  @override
+  String get queueTabQualityCheck => 'فحص';
 
   @override
   String get queueTabToday => 'اليوم';

@@ -7,6 +7,7 @@ import '../../../core/network/api_problem.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/problem_message.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../../memberships/presentation/membership_plans_screen.dart';
 import '../data/settings_repository.dart';
 import '../domain/app_settings.dart';
@@ -158,7 +159,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
     final generalError = _problem != null && _problem!.errors.isEmpty ? problemMessage(context, _problem!) : null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      appBar: AppBar(leading: const ShellMenuButton(), title: Text(l10n.settingsTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _saving ? null : _save,
         icon: const Icon(Icons.check),

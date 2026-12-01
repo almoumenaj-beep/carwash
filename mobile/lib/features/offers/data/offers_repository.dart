@@ -19,7 +19,14 @@ class OffersRepository {
     return [for (final offer in unwrapData<List>(response)) Offer.fromJson(offer as Map<String, dynamic>)];
   }
 
-  Future<void> save({String? id, required String title, String? description, int? price, String? expiresOn, bool? isActive}) async {
+  Future<void> save({
+    String? id,
+    required String title,
+    String? description,
+    int? price,
+    String? expiresOn,
+    bool? isActive,
+  }) async {
     final data = <String, dynamic>{
       'title': title,
       'description': description,

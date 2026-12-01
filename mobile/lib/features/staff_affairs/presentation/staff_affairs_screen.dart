@@ -6,6 +6,7 @@ import '../../../core/money/money_format.dart';
 import '../../../core/money/percent_format.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/me.dart';
 import '../../expenses/data/expenses_repository.dart';
@@ -34,6 +35,7 @@ class StaffAffairsScreen extends ConsumerWidget {
       length: tabs.length,
       child: Scaffold(
         appBar: AppBar(
+          leading: const ShellMenuButton(),
           title: Text(l10n.staffAffairsTitle),
           bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [for (final tab in tabs) tab.$1]),
         ),
@@ -76,9 +78,10 @@ class _Employees extends ConsumerWidget {
                 leading: CircleAvatar(child: Text(employee.name.characters.first)),
                 title: Text(employee.name),
                 subtitle: Text(
-                  [payLabel(l10n, money, employee), commissionLabel(l10n, money, employee)]
-                      .where((line) => line.isNotEmpty)
-                      .join(' · '),
+                  [
+                    payLabel(l10n, money, employee),
+                    commissionLabel(l10n, money, employee),
+                  ].where((line) => line.isNotEmpty).join(' · '),
                 ),
                 onTap: canManage
                     ? () => showDialog<void>(
@@ -134,9 +137,7 @@ class _PayTermsDialogState extends ConsumerState<_PayTermsDialog> {
     final l10n = AppLocalizations.of(context);
     final money = ref.read(moneyFormatProvider);
     // Daily-paid wages are recorded ad-hoc, so the only standing amount is a monthly salary.
-    final salary = _salaryType == SalaryType.daily
-        ? 0
-        : (_salary.text.trim().isEmpty ? 0 : money.parse(_salary.text));
+    final salary = _salaryType == SalaryType.daily ? 0 : (_salary.text.trim().isEmpty ? 0 : money.parse(_salary.text));
     final value = switch (_type) {
       CommissionType.none => 0,
       CommissionType.perCar => money.parse(_value.text),
@@ -183,7 +184,12 @@ class _PayTermsDialogState extends ConsumerState<_PayTermsDialog> {
     try {
       await ref
           .read(staffAffairsRepositoryProvider)
-          .recordDailyWage(widget.employee.id, amount: amount, branchId: branches.first.id, paymentMethod: method.apiValue);
+          .recordDailyWage(
+            widget.employee.id,
+            amount: amount,
+            branchId: branches.first.id,
+            paymentMethod: method.apiValue,
+          );
       ref.invalidate(employeesProvider);
       _dailyWage.clear();
       if (mounted) {

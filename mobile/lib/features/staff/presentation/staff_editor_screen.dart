@@ -258,7 +258,10 @@ class _StaffFormState extends ConsumerState<_StaffForm> {
                 TextFormField(
                   controller: _salary,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: l10n.monthlySalaryField, suffixText: ref.watch(moneyFormatProvider).currency),
+                  decoration: InputDecoration(
+                    labelText: l10n.monthlySalaryField,
+                    suffixText: ref.watch(moneyFormatProvider).currency,
+                  ),
                 ),
             ],
             const SizedBox(height: 24),

@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../appointments/application/booking_alerts.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/me.dart';
+import 'app_shell.dart';
 
 /// A section of the app: where it opens, and how it is shown.
 typedef HomeSection = ({String path, IconData icon, String title, String subtitle});
@@ -238,7 +239,7 @@ class SectionGroupScreen extends ConsumerWidget {
     final sections = me == null || group == null ? const <HomeSection>[] : openable(group.sections, me);
 
     return Scaffold(
-      appBar: AppBar(title: Text(group?.title ?? '')),
+      appBar: AppBar(leading: const ShellMenuButton(), title: Text(group?.title ?? '')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

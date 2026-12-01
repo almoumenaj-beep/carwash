@@ -49,7 +49,6 @@ Map<String, dynamic> orderJson({
   'created_by': {'id': 'u2', 'name': 'Sara'},
   'created_at': '2026-11-01T09:00:00+00:00',
   'started_at': status == 'waiting' ? null : '2026-11-01T09:10:00+00:00',
-  'qc_at': status == 'qc' ? '2026-11-01T09:25:00+00:00' : null,
   'ready_at': null,
   'delivered_at': null,
   'cancelled_at': null,
@@ -89,8 +88,8 @@ void main() {
   test('the next step is the first forward move, never cancelling or sending back', () {
     expect(Order.fromJson(orderJson()).nextStep, OrderStatus.inProgress);
 
-    final washing = Order.fromJson(orderJson(status: 'in_progress', allowedNext: ['qc', 'waiting', 'cancelled']));
-    expect(washing.nextStep, OrderStatus.qualityCheck);
+    final washing = Order.fromJson(orderJson(status: 'in_progress', allowedNext: ['ready', 'waiting', 'cancelled']));
+    expect(washing.nextStep, OrderStatus.ready);
     expect(washing.stageStartedAt, DateTime.utc(2026, 11, 1, 9, 10));
 
     final ready = Order.fromJson(orderJson(status: 'ready', allowedNext: ['delivered', 'in_progress']));
@@ -98,10 +97,6 @@ void main() {
     expect(ready.status.isForwardTo(OrderStatus.inProgress), isFalse);
 
     expect(Order.fromJson(orderJson(status: 'delivered', allowedNext: [])).nextStep, isNull);
-
-    final inspecting = Order.fromJson(orderJson(status: 'qc', allowedNext: ['ready', 'in_progress', 'cancelled']));
-    expect(inspecting.nextStep, OrderStatus.ready);
-    expect(inspecting.stageStartedAt, DateTime.utc(2026, 11, 1, 9, 25));
   });
 
   test('a package is inspected service by service', () {

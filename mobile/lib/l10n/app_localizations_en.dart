@@ -568,7 +568,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get queueSubtitle => 'Check cars in and follow them through the wash';
 
   @override
+  String get queueTotalInside => 'Total cars';
+
+  @override
+  String get queueDelayed => 'Delayed';
+
+  @override
+  String get arrivedAt => 'Arrived';
+
+  @override
+  String get queueTabWaiting => 'Waiting';
+
+  @override
   String get queueTabWashing => 'Washing';
+
+  @override
+  String get queueTabQualityCheck => 'QC';
 
   @override
   String get queueTabToday => 'Today';

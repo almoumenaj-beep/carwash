@@ -48,7 +48,12 @@ class StaffAffairsRepository {
   }
 
   /// Pays a daily wage: records it as a wages expense linked to the employee.
-  Future<void> recordDailyWage(String userId, {required int amount, required String branchId, required String paymentMethod}) async {
+  Future<void> recordDailyWage(
+    String userId, {
+    required int amount,
+    required String branchId,
+    required String paymentMethod,
+  }) async {
     await sendRequest(
       () => _dio.post<Map<String, dynamic>>(
         '/employees/$userId/daily-wages',

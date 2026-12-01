@@ -25,6 +25,11 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 - Do not create verification scripts or tinker when tests cover that functionality and prove they work. Unit and feature tests are more important.
 
+## Testing Scope
+
+- Only add or update tests when the change is to system/business logic (backend rules, domain logic, actions, validation, queries, etc.).
+- Do not write tests for pure UI/design changes (layout, spacing, colors, wording, responsive arrangement, etc.). Those are verified by running the app, not by automated tests.
+
 ## Application Structure & Architecture
 
 - Stick to existing directory structure; don't create new base folders without approval.

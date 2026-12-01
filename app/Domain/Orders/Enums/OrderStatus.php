@@ -4,13 +4,12 @@ namespace App\Domain\Orders\Enums;
 
 /**
  * Where a car is in the wash. Moves forward through the queue, can step back for rework,
- * and ends delivered or cancelled. Every car passes the quality check on its way to ready.
+ * and ends delivered or cancelled. A car is inspected on its way to ready.
  */
 enum OrderStatus: string
 {
     case Waiting = 'waiting';
     case InProgress = 'in_progress';
-    case QualityCheck = 'qc';
     case Ready = 'ready';
     case Delivered = 'delivered';
     case Cancelled = 'cancelled';
@@ -22,8 +21,7 @@ enum OrderStatus: string
     {
         return match ($this) {
             self::Waiting => [self::InProgress, self::Cancelled],
-            self::InProgress => [self::QualityCheck, self::Waiting, self::Cancelled],
-            self::QualityCheck => [self::Ready, self::InProgress, self::Cancelled],
+            self::InProgress => [self::Ready, self::Waiting, self::Cancelled],
             self::Ready => [self::Delivered, self::InProgress],
             self::Delivered, self::Cancelled => [],
         };
@@ -47,7 +45,7 @@ enum OrderStatus: string
      */
     public function occupiesBay(): bool
     {
-        return in_array($this, [self::InProgress, self::QualityCheck], true);
+        return $this === self::InProgress;
     }
 
     /**
@@ -58,7 +56,6 @@ enum OrderStatus: string
         return match ($this) {
             self::Waiting => null,
             self::InProgress => 'started_at',
-            self::QualityCheck => 'qc_at',
             self::Ready => 'ready_at',
             self::Delivered => 'delivered_at',
             self::Cancelled => 'cancelled_at',

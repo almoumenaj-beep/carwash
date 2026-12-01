@@ -7,6 +7,7 @@ import '../../../core/money/percent_format.dart';
 import '../../../core/widgets/branch_chips.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/me.dart';
 import '../../expenses/domain/expense.dart';
@@ -80,6 +81,7 @@ class _FinancialReportsScreenState extends ConsumerState<FinancialReportsScreen>
       length: 3,
       child: Scaffold(
         appBar: AppBar(
+          leading: const ShellMenuButton(),
           title: Text(l10n.financialReportsTitle),
           bottom: PreferredSize(
             preferredSize: Size.fromHeight(branches.length > 1 ? 168 : 120),

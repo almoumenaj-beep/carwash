@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/theme_mode_controller.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/me.dart';
 import '../../auth/presentation/set_pin_dialog.dart';
@@ -85,7 +86,7 @@ class AccountScreen extends ConsumerWidget {
         : (me.allBranches ? '${l10n.allBranches}: $branchNames' : branchNames);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.accountTitle)),
+      appBar: AppBar(leading: const ShellMenuButton(), title: Text(l10n.accountTitle)),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(sessionProvider.future),
         child: ListView(

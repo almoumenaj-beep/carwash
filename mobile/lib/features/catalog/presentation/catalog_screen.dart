@@ -6,6 +6,7 @@ import '../../../core/money/money_format.dart';
 import '../../../core/money/percent_format.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../data/catalog_repository.dart';
 import '../domain/catalog.dart';
 
@@ -25,7 +26,7 @@ class CatalogScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.catalogTitle)),
+      appBar: AppBar(leading: const ShellMenuButton(), title: Text(l10n.catalogTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/catalog/services/new'),
         icon: const Icon(Icons.add),

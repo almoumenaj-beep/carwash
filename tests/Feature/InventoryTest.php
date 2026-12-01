@@ -109,7 +109,7 @@ class InventoryTest extends TestCase
 
         $orderId = $this->checkIn()->json('data.id');
         $this->moveTo($orderId, 'in_progress', $this->washer)->assertOk();
-        $this->moveTo($orderId, 'qc', $this->washer)->assertOk();
+        $this->passInspection($orderId, $this->washer)->assertOk();
         $this->moveTo($orderId, 'in_progress', $this->washer, ['checklist' => []])->assertOk();
 
         Sanctum::actingAs($this->keeper);

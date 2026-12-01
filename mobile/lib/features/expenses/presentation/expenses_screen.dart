@@ -6,6 +6,7 @@ import '../../../core/auth/route_permissions.dart';
 import '../../../core/money/money_format.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../../auth/application/session_controller.dart';
 import '../data/expenses_repository.dart';
 import '../domain/expense.dart';
@@ -42,6 +43,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
       length: 4,
       child: Scaffold(
         appBar: AppBar(
+          leading: const ShellMenuButton(),
           title: Text(l10n.expensesTitle),
           bottom: TabBar(
             isScrollable: true,

@@ -6,6 +6,7 @@ import '../../../core/network/api_problem.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/problem_message.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/me.dart';
 import '../data/devices_repository.dart';
@@ -19,7 +20,7 @@ class DevicesScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.devicesTitle)),
+      appBar: AppBar(leading: const ShellMenuButton(), title: Text(l10n.devicesTitle)),
       body: switch (ref.watch(devicesProvider)) {
         AsyncData(:final value) when value.isEmpty => Center(child: Text(l10n.noDevices)),
         AsyncData(:final value) => RefreshIndicator(

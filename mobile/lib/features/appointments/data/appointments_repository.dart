@@ -40,16 +40,11 @@ class AppointmentsRepository {
     );
     final meta = response.data?['meta'] as Map<String, dynamic>?;
     return (
-      appointments: [
-        for (final item in unwrapData<List>(response)) Appointment.fromJson(item as Map<String, dynamic>),
-      ],
+      appointments: [for (final item in unwrapData<List>(response)) Appointment.fromJson(item as Map<String, dynamic>)],
       capacity: (meta?['capacity'] as int?) ?? 1,
       hours: [
         for (final hour in (meta?['hours'] as List?) ?? const [])
-          (
-            hour: (hour as Map<String, dynamic>)['hour'] as String,
-            used: hour['used'] as int,
-          ),
+          (hour: (hour as Map<String, dynamic>)['hour'] as String, used: hour['used'] as int),
       ],
     );
   }

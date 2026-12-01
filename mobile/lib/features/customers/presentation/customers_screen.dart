@@ -8,6 +8,7 @@ import '../../../core/auth/can.dart';
 import '../../../core/auth/route_permissions.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../data/customers_repository.dart';
 import '../domain/customer.dart';
 
@@ -42,6 +43,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const ShellMenuButton(),
         title: Text(l10n.customersTitle),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(64),

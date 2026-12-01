@@ -8,6 +8,7 @@ import '../../../core/widgets/branch_chips.dart';
 import '../../../core/whatsapp/open_whatsapp.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/me.dart';
 import '../../customers/domain/customer.dart';
@@ -143,6 +144,7 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const ShellMenuButton(),
         title: Text(l10n.appointmentsTitle),
         actions: [
           if (me?.can(Permissions.appointmentsManage) ?? false)
@@ -178,7 +180,9 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
                 IconButton(
                   tooltip: l10n.previousDay,
                   icon: const Icon(Icons.chevron_left),
-                  onPressed: _week ? () => _moveTo(_day.subtract(const Duration(days: 7))) : () => _moveTo(_day.subtract(const Duration(days: 1))),
+                  onPressed: _week
+                      ? () => _moveTo(_day.subtract(const Duration(days: 7)))
+                      : () => _moveTo(_day.subtract(const Duration(days: 1))),
                 ),
                 Expanded(
                   child: TextButton.icon(
@@ -187,8 +191,8 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
                       _week
                           ? l10n.weekRange(MaterialLocalizations.of(context).formatMediumDate(_day))
                           : DateUtils.isSameDay(_day, today)
-                              ? l10n.today
-                              : MaterialLocalizations.of(context).formatMediumDate(_day),
+                          ? l10n.today
+                          : MaterialLocalizations.of(context).formatMediumDate(_day),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     onPressed: () async {
@@ -207,7 +211,9 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
                 IconButton(
                   tooltip: l10n.nextDay,
                   icon: const Icon(Icons.chevron_right),
-                  onPressed: _week ? () => _moveTo(_day.add(const Duration(days: 7))) : () => _moveTo(_day.add(const Duration(days: 1))),
+                  onPressed: _week
+                      ? () => _moveTo(_day.add(const Duration(days: 7)))
+                      : () => _moveTo(_day.add(const Duration(days: 1))),
                 ),
               ],
             ),
@@ -324,10 +330,7 @@ class _DayList extends StatelessWidget {
               hintText: l10n.searchBookingsHint,
               suffixIcon: filter.term.isEmpty
                   ? null
-                  : IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () => onFilter(withTerm('')),
-                    ),
+                  : IconButton(icon: const Icon(Icons.clear), onPressed: () => onFilter(withTerm(''))),
             ),
             onChanged: (term) => onFilter(withTerm(term)),
           ),
@@ -344,23 +347,31 @@ class _DayList extends StatelessWidget {
               itemBuilder: (context, index) {
                 final (:hour, :used) = bookings.hours[index];
                 final sameDay = DateUtils.isSameDay(day, now);
-                final past = sameDay &&
-                    DateTime(day.year, day.month, day.day, int.parse(hour.substring(0, 2)))
-                        .isBefore(DateTime(now.year, now.month, now.day, now.hour));
+                final past =
+                    sameDay &&
+                    DateTime(
+                      day.year,
+                      day.month,
+                      day.day,
+                      int.parse(hour.substring(0, 2)),
+                    ).isBefore(DateTime(now.year, now.month, now.day, now.hour));
                 final free = bookings.capacity - used;
                 final color = past
                     ? Theme.of(context).disabledColor
                     : free <= 0
-                        ? Colors.red
-                        : free == 1
-                            ? Colors.amber.shade700
-                            : Colors.green;
+                    ? Colors.red
+                    : free == 1
+                    ? Colors.amber.shade700
+                    : Colors.green;
                 return Tooltip(
                   message: l10n.hourLoad(used, bookings.capacity),
                   child: Chip(
                     visualDensity: VisualDensity.compact,
                     side: BorderSide(color: color),
-                    label: Text(hour, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+                    label: Text(
+                      hour,
+                      style: TextStyle(color: color, fontWeight: FontWeight.w600),
+                    ),
                   ),
                 );
               },
@@ -391,12 +402,12 @@ class _DayList extends StatelessWidget {
                   ), appointmentStatusColor(context, status ?? AppointmentStatus.booked, late: isLate)),
               if (online > 0) ...[
                 chip(l10n.onlineFilter, online, (status: null, late: false, online: true, term: filter.term), null),
-                chip(
-                  l10n.counterFilter,
-                  appointments.length - online,
-                  (status: null, late: false, online: false, term: filter.term),
-                  null,
-                ),
+                chip(l10n.counterFilter, appointments.length - online, (
+                  status: null,
+                  late: false,
+                  online: false,
+                  term: filter.term,
+                ), null),
               ],
             ],
           ),
@@ -735,11 +746,7 @@ class _QuickActions extends ConsumerWidget {
             },
           ),
         if (appointment.isOpen && canCheckIn)
-          IconButton(
-            tooltip: l10n.checkInBooking,
-            icon: const Icon(Icons.login),
-            onPressed: onCheckIn,
-          ),
+          IconButton(tooltip: l10n.checkInBooking, icon: const Icon(Icons.login), onPressed: onCheckIn),
       ],
     );
   }

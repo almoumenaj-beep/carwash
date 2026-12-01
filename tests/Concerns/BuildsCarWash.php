@@ -121,12 +121,11 @@ trait BuildsCarWash
     }
 
     /**
-     * Washes a waiting car and passes it at the quality check, so it is ready.
+     * Washes a waiting car and passes its quality check, so it is ready.
      */
     protected function washAndPass(string $orderId, User $as): TestResponse
     {
         $this->moveTo($orderId, 'in_progress', $as)->assertOk();
-        $this->moveTo($orderId, 'qc', $as)->assertOk();
 
         return $this->passInspection($orderId, $as)->assertOk();
     }

@@ -9,108 +9,91 @@ import '../../appointments/application/booking_alerts.dart';
 import '../../auth/application/session_controller.dart';
 import 'home_sections.dart';
 
-/// Widths at which the layout changes: below [desktop] the hamburger rail, from [desktop] the full side menu.
 abstract final class Breakpoints {
-  /// The full side menu needs this much width; anything narrower (phones in any orientation,
-  /// portrait tablets) gets the hamburger rail instead.
-  static const desktop = 1200.0;
-
   /// The widest a page's content grows to, so lists and forms stay readable on large screens.
   static const contentMaxWidth = 1100.0;
 }
 
-/// Frames every signed-in screen to the screen's size: below the desktop width a slim rail whose
-/// hamburger opens the full side menu as a drawer, from the desktop width the menu stays visible;
-/// the page itself sits beside it.
-class AppShell extends ConsumerWidget {
+/// Frames signed-in screens while keeping navigation in an overlay drawer, outside page layout.
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.location, required this.child});
 
   final String location;
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
+  Widget build(BuildContext context) {
     // Polls today's bookings for website bookings, wherever the user is in the app.
     ref.watch(bookingAlertsWatcherProvider);
 
-    final width = MediaQuery.sizeOf(context).width;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final menuBackground = isDark ? AppTheme.deepNavy : AppTheme.navy;
-    final isHome = location == '/';
 
-    // Below the desktop width the menu lives behind a hamburger: a slim rail with the button opens it
-    // as a drawer, up to phone size in either orientation.
-    if (width < Breakpoints.desktop) {
-      return Scaffold(
-        drawer: Drawer(
-          width: 280,
-          child: _SideMenu(location: location, background: menuBackground),
-        ),
-        body: Material(
+    return Scaffold(
+      key: _scaffoldKey,
+      drawer: Drawer(
+        width: 280,
+        child: _SideMenu(location: widget.location, background: menuBackground, closeOnSelect: true),
+      ),
+      body: ShellDrawerScope(
+        onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+        child: Material(
           color: Theme.of(context).colorScheme.surfaceContainerLowest,
-          child: Row(
-            children: [
-              if (!isHome)
-                Container(
-                  width: 48,
-                  decoration: const BoxDecoration(
-                    color: AppTheme.navy,
-                    border: BorderDirectional(end: BorderSide(color: AppTheme.gold, width: 2)),
-                  ),
-                  child: SafeArea(
-                    child: Column(
-                      children: [
-                        Builder(
-                          builder: (context) => IconButton(
-                            tooltip: AppLocalizations.of(context).menuTooltip,
-                            icon: const Icon(Icons.menu, color: AppTheme.lightGold),
-                            onPressed: () => Scaffold.of(context).openDrawer(),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: Breakpoints.contentMaxWidth),
-                    child: child,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerLowest,
-      child: Row(
-        children: [
-          _SideMenu(location: location, background: menuBackground),
-          Expanded(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: Breakpoints.contentMaxWidth),
-                child: child,
-              ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: Breakpoints.contentMaxWidth),
+              child: widget.child,
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
+/// Exposes the shell's drawer so nested screens can open it from their own AppBar.
+class ShellDrawerScope extends InheritedWidget {
+  const ShellDrawerScope({super.key, required this.onMenuPressed, required super.child});
+
+  final VoidCallback onMenuPressed;
+
+  static VoidCallback? onMenuPressedOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ShellDrawerScope>()?.onMenuPressed;
+
+  @override
+  bool updateShouldNotify(ShellDrawerScope oldWidget) => onMenuPressed != oldWidget.onMenuPressed;
+}
+
+/// The hamburger that opens the shell's menu; use in every top-level screen's app bar.
+class ShellMenuButton extends StatelessWidget {
+  const ShellMenuButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: AppLocalizations.of(context).menuTooltip,
+      icon: const Icon(Icons.menu),
+      onPressed: ShellDrawerScope.onMenuPressedOf(context),
+    );
+  }
+}
+
 class _SideMenu extends ConsumerWidget {
-  const _SideMenu({required this.location, required this.background});
+  const _SideMenu({required this.location, required this.background, this.closeOnSelect = false});
 
   final String location;
   final Color background;
+
+  /// Whether tapping an item should also close the enclosing drawer (true on phones).
+  final bool closeOnSelect;
 
   bool _isCurrent(String path) => path == '/' ? location == '/' : location == path || location.startsWith('$path/');
 
@@ -178,7 +161,12 @@ class _SideMenu extends ConsumerWidget {
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => context.go(section.path),
+        onTap: () {
+          if (closeOnSelect) {
+            Scaffold.of(context).closeDrawer();
+          }
+          context.go(section.path);
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           child: Row(

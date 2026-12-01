@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../data/branches_repository.dart';
 
 class BranchesScreen extends ConsumerWidget {
@@ -14,7 +15,7 @@ class BranchesScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.branchesTitle)),
+      appBar: AppBar(leading: const ShellMenuButton(), title: Text(l10n.branchesTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/branches/new'),
         icon: const Icon(Icons.add_business_outlined),

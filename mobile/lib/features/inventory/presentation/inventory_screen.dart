@@ -7,6 +7,7 @@ import '../../../core/money/money_format.dart';
 import '../../../core/widgets/branch_chips.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/me.dart';
 import '../../expenses/domain/expense.dart' show apiDate;
@@ -36,7 +37,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
 
     if (branch == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.inventoryTitle)),
+        appBar: AppBar(leading: const ShellMenuButton(), title: Text(l10n.inventoryTitle)),
         body: Center(child: Text(l10n.noBranchAssigned)),
       );
     }
@@ -56,6 +57,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
+          leading: const ShellMenuButton(),
           title: Text(l10n.inventoryTitle),
           // The branch comes before the tabs showing it; a car wash with one branch has nothing to choose.
           bottom: branches.length < 2

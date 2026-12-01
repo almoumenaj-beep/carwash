@@ -139,7 +139,6 @@ class ServicePackageTest extends TestCase
         $order = $this->checkIn(['items' => [['service_id' => $packageId], ['service_id' => $this->freshener->id]]]);
         $orderId = $order->json('data.id');
         $this->moveTo($orderId, 'in_progress', $this->washer);
-        $this->moveTo($orderId, 'qc', $this->washer);
 
         $this->passInspection($orderId, $this->washer)
             ->assertOk()

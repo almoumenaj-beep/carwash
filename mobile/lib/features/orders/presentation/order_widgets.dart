@@ -15,7 +15,6 @@ import '../domain/order.dart';
 String statusLabel(AppLocalizations l10n, OrderStatus status) => switch (status) {
   OrderStatus.waiting => l10n.statusWaiting,
   OrderStatus.inProgress => l10n.statusInProgress,
-  OrderStatus.qualityCheck => l10n.statusQualityCheck,
   OrderStatus.ready => l10n.statusReady,
   OrderStatus.delivered => l10n.statusDelivered,
   OrderStatus.cancelled => l10n.statusCancelled,
@@ -25,7 +24,6 @@ String statusLabel(AppLocalizations l10n, OrderStatus status) => switch (status)
 String actionLabel(AppLocalizations l10n, OrderStatus current, OrderStatus next) => switch (next) {
   OrderStatus.waiting => l10n.actionBackToWaiting,
   OrderStatus.inProgress => current == OrderStatus.waiting ? l10n.actionStart : l10n.actionBackToWashing,
-  OrderStatus.qualityCheck => l10n.actionQualityCheck,
   OrderStatus.ready => l10n.actionReady,
   OrderStatus.delivered => l10n.actionDeliver,
   OrderStatus.cancelled => l10n.cancelOrder,
@@ -48,7 +46,7 @@ class StatusChip extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final (background, foreground) = switch (status) {
       OrderStatus.waiting => (scheme.tertiaryContainer, scheme.onTertiaryContainer),
-      OrderStatus.inProgress || OrderStatus.qualityCheck => (scheme.primaryContainer, scheme.onPrimaryContainer),
+      OrderStatus.inProgress => (scheme.primaryContainer, scheme.onPrimaryContainer),
       OrderStatus.ready => (scheme.secondaryContainer, scheme.onSecondaryContainer),
       OrderStatus.delivered => (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
       OrderStatus.cancelled => (scheme.errorContainer, scheme.onErrorContainer),
@@ -77,7 +75,10 @@ Future<Order?> moveOrder(BuildContext context, WidgetRef ref, Order order, Order
   }
 
   Map<String, bool>? checklist;
-  if (order.status == OrderStatus.qualityCheck && (next == OrderStatus.ready || next == OrderStatus.inProgress)) {
+  final inspecting =
+      (order.status == OrderStatus.inProgress && next == OrderStatus.ready) ||
+      (order.status == OrderStatus.ready && next == OrderStatus.inProgress);
+  if (inspecting) {
     if (!context.mounted) {
       return null;
     }

@@ -21,8 +21,6 @@ class HomeScreen extends ConsumerWidget {
     }
 
     final l10n = AppLocalizations.of(context);
-    final isMobile = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
-
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 12,
@@ -38,18 +36,7 @@ class HomeScreen extends ConsumerWidget {
               icon: const Icon(Icons.switch_account_outlined),
               onPressed: () => context.push('/pin'),
             ),
-          if (isMobile)
-            IconButton(
-              tooltip: l10n.menuTooltip,
-              icon: const Icon(Icons.menu),
-              onPressed: () => Scaffold.of(context).openDrawer(),
-            )
-          else
-            IconButton(
-              tooltip: l10n.accountTitle,
-              icon: const Icon(Icons.account_circle_outlined),
-              onPressed: () => context.push('/account'),
-            ),
+          const ShellMenuButton(),
         ],
       ),
       body: RefreshIndicator(

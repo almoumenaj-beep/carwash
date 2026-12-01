@@ -15,10 +15,55 @@ import '../../auth/domain/me.dart';
 import '../data/orders_repository.dart';
 import '../domain/order.dart';
 import 'order_widgets.dart';
+import '../../home/presentation/app_shell.dart';
 
-/// The live queue of a branch: cars waiting, being washed, in quality check and ready, plus everything checked in
-/// today.
-/// Refreshes on its own every few seconds so several devices stay in step.
+/// Semantic colours of the live operations dashboard: waiting is blue, washing (and its quality
+/// check) orange, ready green and delayed red.
+const _waiting = Color(0xFF3B82F6);
+const _washing = Color(0xFFF59E0B);
+const _ready = Color(0xFF22C55E);
+const _delayed = Color(0xFFEF4444);
+
+/// The dark navy / gold palette of the dashboard cards (kept explicit for a premium SaaS look).
+const _navyDeep = Color(0xFF0E1B30);
+const _navyCard = Color(0xFF13243F);
+const _gold = Color(0xFFC9A24B);
+
+/// How many minutes in one stage before a car counts as delayed and its elapsed time turns red.
+const _delayThresholdMinutes = 20;
+
+Color _statusColor(OrderStatus status) => switch (status) {
+  OrderStatus.waiting => _waiting,
+  OrderStatus.inProgress => _washing,
+  OrderStatus.ready || OrderStatus.delivered => _ready,
+  OrderStatus.cancelled => _delayed,
+};
+
+/// The elapsed time is green under 10 minutes, orange under 20, then red.
+Color _elapsedColor(int minutes) {
+  if (minutes >= _delayThresholdMinutes) return _delayed;
+  if (minutes >= 10) return _washing;
+  return _ready;
+}
+
+IconData _actionIcon(OrderStatus next) => switch (next) {
+  OrderStatus.inProgress => Icons.play_circle_outline,
+  OrderStatus.ready => Icons.check_circle_outline,
+  OrderStatus.delivered => Icons.handshake_outlined,
+  _ => Icons.arrow_forward,
+};
+
+/// How many car boxes fit across the screen at [width]: one on a phone, up to four on a wide
+/// desktop. Each box keeps roughly 360px or more so its plate, service and buttons stay legible.
+int _columnsForWidth(double width) {
+  if (width >= 1520) return 4;
+  if (width >= 1140) return 3;
+  if (width >= 760) return 2;
+  return 1;
+}
+
+/// The live queue as an operations dashboard: a summary strip up top, then the cars of the chosen
+/// stage. Refreshes on its own every few seconds so several devices stay in step.
 class QueueScreen extends ConsumerStatefulWidget {
   const QueueScreen({super.key});
 
@@ -59,22 +104,22 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final branches = ref.watch(sessionProvider).value?.branches ?? const <BranchSummary>[];
-    final branch = branches.where((branch) => branch.id == _branchId).firstOrNull ?? branches.firstOrNull;
+    final branch = branches.where((b) => b.id == _branchId).firstOrNull ?? branches.firstOrNull;
     _branchId = branch?.id;
 
     if (branch == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.queueTitle)),
+        appBar: AppBar(leading: const ShellMenuButton(), title: Text(l10n.queueTitle)),
         body: Center(child: Text(l10n.noBranchAssigned)),
       );
     }
 
     final active = ref.watch(branchOrdersProvider((branchId: branch.id, scope: QueueScope.active)));
     final orders = active.value ?? const <Order>[];
-    final waiting = orders.where((order) => order.status == OrderStatus.waiting).toList();
-    final washing = orders.where((order) => order.status == OrderStatus.inProgress).toList();
-    final inQualityCheck = orders.where((order) => order.status == OrderStatus.qualityCheck).toList();
-    final ready = orders.where((order) => order.status == OrderStatus.ready).toList();
+
+    final waitingList = orders.where((o) => o.status == OrderStatus.waiting).toList();
+    final inProgress = orders.where((o) => o.status == OrderStatus.inProgress).toList();
+    final readyList = orders.where((o) => o.status == OrderStatus.ready).toList();
 
     Widget activeList(List<Order> shown) => _OrderList(
       orders: active.hasValue ? shown : null,
@@ -82,40 +127,10 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
       onReload: _reload,
     );
 
-    final statusTabs = TabBar(
-      isScrollable: true,
-      tabAlignment: TabAlignment.start,
-      tabs: [
-        Tab(text: '${l10n.statusWaiting} (${waiting.length})'),
-        Tab(text: '${l10n.queueTabWashing} (${washing.length})'),
-        Tab(text: '${l10n.statusQualityCheck} (${inQualityCheck.length})'),
-        Tab(text: '${l10n.statusReady} (${ready.length})'),
-        Tab(text: l10n.queueTabToday),
-      ],
-    );
-
     return DefaultTabController(
-      length: 5,
+      length: 4,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.queueTitle),
-          // The branch comes before the statuses of its cars; a car wash with one branch has nothing to choose.
-          bottom: branches.length < 2
-              ? statusTabs
-              : PreferredSize(
-                  preferredSize: Size.fromHeight(statusTabs.preferredSize.height + 56),
-                  child: Column(
-                    children: [
-                      BranchChips(
-                        selected: branch.id,
-                        includeAll: false,
-                        onChanged: (id) => setState(() => _branchId = id),
-                      ),
-                      statusTabs,
-                    ],
-                  ),
-                ),
-        ),
+        appBar: AppBar(leading: const ShellMenuButton(), title: Text(l10n.queueTitle)),
         floatingActionButton: Can(
           anyOf: const [Permissions.ordersCreate],
           child: FloatingActionButton.extended(
@@ -127,14 +142,148 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
             label: Text(l10n.checkIn),
           ),
         ),
-        body: TabBarView(
+        body: Column(
           children: [
-            activeList(waiting),
-            activeList(washing),
-            activeList(inQualityCheck),
-            activeList(ready),
-            _TodayList(branchId: branch.id, onReload: _reload),
+            if (branches.length >= 2)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                child: BranchChips(
+                  selected: branch.id,
+                  includeAll: false,
+                  onChanged: (id) => setState(() => _branchId = id),
+                ),
+              ),
+            _StatusBar(
+              items: [
+                _StatusItem('${l10n.queueTabWaiting} (${waitingList.length})', _waiting),
+                _StatusItem('${l10n.queueTabWashing} (${inProgress.length})', _washing),
+                _StatusItem('${l10n.statusReady} (${readyList.length})', _ready),
+                _StatusItem(l10n.queueTabToday),
+              ],
+            ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  activeList(waitingList),
+                  activeList(inProgress),
+                  activeList(readyList),
+                  _TodayList(branchId: branch.id, onReload: _reload),
+                ],
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One status pill in the workflow tracker (label + count + optional status colour dot).
+class _StatusItem {
+  const _StatusItem(this.label, [this.color]);
+
+  final String label;
+  final Color? color;
+}
+
+/// The workflow status tracker: a horizontal row of pill cards, the active one highlighted in gold.
+class _StatusBar extends StatelessWidget {
+  const _StatusBar({required this.items});
+
+  final List<_StatusItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = DefaultTabController.of(context);
+
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        return Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Row(
+                children: [
+                  for (var i = 0; i < items.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    Expanded(
+                      child: _WorkflowPill(
+                        item: items[i],
+                        selected: controller.index == i,
+                        onTap: () => controller.animateTo(i),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A single workflow pill: the selected tab gets a gold outline while all tabs keep the navy surface.
+class _WorkflowPill extends StatelessWidget {
+  const _WorkflowPill({required this.item, required this.selected, required this.onTap});
+
+  final _StatusItem item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeInOutCubic,
+      decoration: BoxDecoration(
+        color: _navyCard,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: selected ? _gold : Colors.white.withValues(alpha: 0.14), width: selected ? 2 : 1.2),
+        boxShadow: selected
+            ? [BoxShadow(color: _gold.withValues(alpha: 0.24), blurRadius: 8, offset: const Offset(0, 3))]
+            : const [],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          splashColor: _navyDeep.withValues(alpha: 0.25),
+          highlightColor: _navyDeep.withValues(alpha: 0.08),
+          hoverColor: _gold.withValues(alpha: 0.12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (item.color != null) ...[
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: item.color),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Flexible(
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: selected ? Colors.white : Colors.white.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -193,11 +342,23 @@ class _OrderList extends StatelessWidget {
                 ),
               ],
             )
-          : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
-              itemCount: orders.length,
-              itemBuilder: (context, index) =>
-                  _OrderCard(order: orders[index], onChanged: onReload, showStatus: showStatus),
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = _columnsForWidth(constraints.maxWidth);
+                return GridView.builder(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 14,
+                    mainAxisSpacing: 14,
+                    mainAxisExtent: 260,
+                  ),
+                  itemCount: orders.length,
+                  itemBuilder: (context, index) =>
+                      _OrderCard(order: orders[index], onChanged: onReload, showStatus: showStatus),
+                );
+              },
             ),
     );
   }
@@ -228,106 +389,135 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
     }
   }
 
+  Future<void> _openDetails() async {
+    await context.push('/queue/${widget.order.id}');
+    widget.onChanged();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final money = ref.watch(moneyFormatProvider);
     final order = widget.order;
-    final next = order.nextStep;
-    final canPay = ref.watch(sessionProvider).value?.can(Permissions.posCheckout) ?? false;
     final customer = order.customer;
+    final minutes = minutesSince(order.stageStartedAt);
+    final isDelayed = !widget.showStatus && minutes >= _delayThresholdMinutes;
+    final canPay = ref.watch(sessionProvider).value?.can(Permissions.posCheckout) ?? false;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () async {
-          await context.push('/queue/${order.id}');
+    String? primaryLabel;
+    IconData? primaryIcon;
+    VoidCallback? primaryAction;
+    if (!widget.showStatus) {
+      if (order.status == OrderStatus.ready && !order.isPaid && canPay) {
+        primaryLabel = l10n.payAndDeliver;
+        primaryIcon = Icons.payments_outlined;
+        primaryAction = () async {
+          await context.push('/checkout/${order.id}');
           widget.onChanged();
-        },
+        };
+      } else {
+        final next = order.nextStep;
+        if (next != null && canMoveTo(ref, next)) {
+          primaryLabel = actionLabel(l10n, order.status, next);
+          primaryIcon = _actionIcon(next);
+          primaryAction = _moving ? null : () => _move(next);
+        }
+      }
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: _navyCard,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDelayed ? _delayed : Colors.white.withValues(alpha: 0.2),
+          width: isDelayed ? 1.5 : 1,
+        ),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6))],
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: _openDetails,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    order.plateNumber,
-                    textDirection: TextDirection.ltr,
-                    style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  Expanded(
+                    child: _InfoRow(
+                      icon: Icons.directions_car_filled,
+                      text: order.plateNumber,
+                      prominent: true,
+                      textDirection: TextDirection.ltr,
+                    ),
                   ),
                   const SizedBox(width: 8),
-                  Text(order.reference, style: theme.textTheme.labelMedium),
-                  const Spacer(),
-                  if (widget.showStatus)
-                    StatusChip(status: order.status)
-                  else
-                    _Elapsed(minutes: minutesSince(order.stageStartedAt)),
+                  _ElapsedBadge(text: l10n.elapsedMinutes(minutes), color: _elapsedColor(minutes)),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                customer == null ? l10n.walkIn : (customer.name ?? customer.phone),
-                style: theme.textTheme.bodyMedium,
+              const SizedBox(height: 6),
+              _InfoRow(
+                icon: Icons.person_outline,
+                text: customer == null ? l10n.walkIn : (customer.name ?? customer.phone),
               ),
-              Text(order.servicesSummary, style: theme.textTheme.bodySmall),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 12,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              const SizedBox(height: 6),
+              _InfoRow(icon: Icons.local_car_wash_outlined, text: order.servicesSummary, muted: true),
+              const SizedBox(height: 10),
+              Row(
                 children: [
-                  if (order.bay != null) _Info(icon: Icons.garage_outlined, text: order.bay!.name),
-                  if (order.staff.isNotEmpty)
-                    _Info(
-                      icon: Icons.person_outline,
-                      text: order.staff.map((member) => member.name).join(l10n.listSeparator),
-                    ),
-                  _Info(
-                    icon: order.isPaid ? Icons.check_circle_outline : Icons.payments_outlined,
-                    text: order.isPaid
-                        ? '${l10n.paidBadge} ${money.format(order.invoice!.total)}'
-                        : money.format(order.subtotal),
+                  Expanded(
+                    child: _InfoRow(icon: Icons.account_balance_wallet_outlined, text: money.format(order.subtotal)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _InfoRow(icon: Icons.garage_outlined, text: order.bay?.name ?? '—'),
                   ),
                 ],
               ),
-              if (!widget.showStatus &&
-                  next == null &&
-                  order.status == OrderStatus.ready &&
-                  !order.isPaid &&
-                  canPay) ...[
-                const SizedBox(height: 8),
-                SizedBox(
+              if (isDelayed) ...[
+                const SizedBox(height: 10),
+                Container(
                   width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () async {
-                      await context.push('/checkout/${order.id}');
-                      widget.onChanged();
-                    },
-                    icon: const Icon(Icons.payments_outlined),
-                    label: Text(l10n.payAndDeliver),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: _delayed.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: _delayed.withValues(alpha: 0.5)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.warning_amber_rounded, size: 18, color: _delayed),
+                      const SizedBox(width: 6),
+                      Text(
+                        l10n.queueDelayed,
+                        style: const TextStyle(color: _delayed, fontWeight: FontWeight.w800, fontSize: 13),
+                      ),
+                    ],
                   ),
                 ),
               ],
-              if (order.customer != null &&
-                  (order.status == OrderStatus.ready || order.status == OrderStatus.delivered)) ...[
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OrderWhatsAppButton(order: order),
-                ),
-              ],
-              if (!widget.showStatus && next != null && canMoveTo(ref, next)) ...[
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.tonal(
-                    onPressed: _moving ? null : () => _move(next),
-                    child: Text(actionLabel(l10n, order.status, next)),
-                  ),
-                ),
-              ],
+              const Spacer(),
+              const SizedBox(height: 12),
+              primaryLabel != null
+                  ? FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _gold,
+                        foregroundColor: _navyDeep,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                      ),
+                      onPressed: primaryAction,
+                      icon: Icon(primaryIcon),
+                      label: Text(primaryLabel),
+                    )
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _StatusPill(status: order.status),
+                    ),
             ],
           ),
         ),
@@ -336,42 +526,101 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
   }
 }
 
-class _Elapsed extends StatelessWidget {
-  const _Elapsed({required this.minutes});
+/// A coloured status pill for a queue card.
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.status});
 
-  final int minutes;
+  final OrderStatus status;
 
   @override
   Widget build(BuildContext context) {
-    final late = minutes >= 30;
-    final color = late ? Theme.of(context).colorScheme.error : null;
+    final l10n = AppLocalizations.of(context);
+    final color = _statusColor(status);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(20)),
+      child: Text(
+        statusLabel(l10n, status),
+        style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12),
+      ),
+    );
+  }
+}
+
+/// An icon + text line on a queue card (customer, service).
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
+    required this.icon,
+    required this.text,
+    this.muted = false,
+    this.prominent = false,
+    this.textDirection,
+  });
+
+  final IconData icon;
+  final String text;
+  final bool muted;
+  final bool prominent;
+  final TextDirection? textDirection;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = muted ? Colors.white60 : Colors.white;
 
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.timer_outlined, size: 16, color: color),
-        const SizedBox(width: 4),
-        Text(AppLocalizations.of(context).elapsedMinutes(minutes), style: TextStyle(color: color)),
+        Icon(icon, size: prominent ? 20 : 18, color: muted ? Colors.white60 : Colors.white),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            textDirection: textDirection,
+            textAlign: textDirection == TextDirection.ltr ? TextAlign.end : TextAlign.start,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: prominent ? 21 : 14,
+              fontWeight: prominent ? FontWeight.w800 : FontWeight.w500,
+              color: color,
+            ),
+          ),
+        ),
       ],
     );
   }
 }
 
-class _Info extends StatelessWidget {
-  const _Info({required this.icon, required this.text});
+class _ElapsedBadge extends StatelessWidget {
+  const _ElapsedBadge({required this.text, required this.color});
 
-  final IconData icon;
   final String text;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 16),
-        const SizedBox(width: 4),
-        Text(text, style: Theme.of(context).textTheme.bodySmall),
-      ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(10)),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.schedule_outlined, size: 22, color: color),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                text,
+                textDirection: Directionality.of(context),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13, color: color, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

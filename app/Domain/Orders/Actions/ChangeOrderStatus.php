@@ -14,8 +14,9 @@ use Illuminate\Validation\ValidationException;
 /**
  * Moves a car along the queue. Only allowed transitions are accepted, a bay is used by one car
  * at a time, every step is stamped and recorded, and delivery counts as the customer's visit.
- * A car is handed over only once paid, and a paid order cannot be cancelled. Every inspection at
- * the quality check is recorded. Starting the wash takes its materials out of the branch's stock.
+ * A car is handed over only once paid, and a paid order cannot be cancelled. Finishing the wash
+ * records the quality check; sending a ready car back records what was not done properly. Starting
+ * the wash takes its materials out of the branch's stock.
  */
 class ChangeOrderStatus
 {
@@ -25,8 +26,8 @@ class ChangeOrderStatus
     ) {}
 
     /**
-     * Leaving the quality check takes the inspection's results: to pass the car (ready) every service
-     * on the order must be ticked as done properly; sending it back for rework records which were not.
+     * Finishing the wash (ready) takes the inspection's results: every service on the order must be
+     * ticked as done properly; sending a ready car back for rework records which were not.
      *
      * @param  list<array{item_id: string, passed: bool}>|null  $checklist
      *
@@ -51,7 +52,8 @@ class ChangeOrderStatus
             ])]);
         }
 
-        $inspection = $current === OrderStatus::QualityCheck ? $this->inspection($order, $next, $checklist) : null;
+        $recordsInspection = $next === OrderStatus::Ready || ($next === OrderStatus::InProgress && $current === OrderStatus::Ready);
+        $inspection = $recordsInspection ? $this->inspection($order, $next, $checklist) : null;
 
         if ($next->occupiesBay()) {
             $this->assignments->ensureBayIsFree($order, $order->bay_id);

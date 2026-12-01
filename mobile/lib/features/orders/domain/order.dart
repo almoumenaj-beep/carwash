@@ -2,7 +2,6 @@
 enum OrderStatus {
   waiting('waiting'),
   inProgress('in_progress'),
-  qualityCheck('qc'),
   ready('ready'),
   delivered('delivered'),
   cancelled('cancelled');
@@ -16,8 +15,8 @@ enum OrderStatus {
   /// Still in the wash (shown on the queue).
   bool get isActive => this != delivered && this != cancelled;
 
-  /// Being washed: in a bay, either washing or in quality check.
-  bool get isWashing => this == inProgress || this == qualityCheck;
+  /// Being washed: in a bay.
+  bool get isWashing => this == inProgress;
 
   /// Whether moving to [next] is a step forward, as opposed to sending the car back or cancelling.
   bool isForwardTo(OrderStatus next) => next != cancelled && next.index > index;
@@ -225,7 +224,6 @@ class Order {
     required this.createdBy,
     required this.createdAt,
     required this.startedAt,
-    this.qcAt,
     required this.readyAt,
     required this.history,
     this.qualityChecks = const [],
@@ -258,7 +256,6 @@ class Order {
       createdBy: NamedRef.fromJson(json['created_by'] as Map<String, dynamic>),
       createdAt: time('created_at')!,
       startedAt: time('started_at'),
-      qcAt: time('qc_at'),
       readyAt: time('ready_at'),
       history: [
         for (final change in (json['history'] as List?) ?? const [])
@@ -297,7 +294,6 @@ class Order {
   final NamedRef createdBy;
   final DateTime createdAt;
   final DateTime? startedAt;
-  final DateTime? qcAt;
   final DateTime? readyAt;
 
   /// Only filled on the order's own page.
@@ -319,7 +315,6 @@ class Order {
   DateTime get stageStartedAt => switch (status) {
     OrderStatus.waiting => createdAt,
     OrderStatus.inProgress => startedAt ?? createdAt,
-    OrderStatus.qualityCheck => qcAt ?? startedAt ?? createdAt,
     _ => readyAt ?? createdAt,
   };
 

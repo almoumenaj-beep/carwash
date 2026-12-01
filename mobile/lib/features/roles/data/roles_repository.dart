@@ -54,10 +54,7 @@ class RolesRepository {
   /// Renames the role or changes the largest discount it may give.
   Future<void> update(int id, {String? name, int? maxDiscountBps}) async {
     await sendRequest(
-      () => _dio.patch<Map<String, dynamic>>(
-        '/roles/$id',
-        data: {'name': ?name, 'max_discount_bps': ?maxDiscountBps},
-      ),
+      () => _dio.patch<Map<String, dynamic>>('/roles/$id', data: {'name': ?name, 'max_discount_bps': ?maxDiscountBps}),
     );
   }
 

@@ -98,7 +98,6 @@ class OrderResource extends JsonResource
             'created_by' => ['id' => $this->creator->id, 'name' => $this->creator->name],
             'created_at' => $this->created_at?->toIso8601String(),
             'started_at' => $this->started_at?->toIso8601String(),
-            'qc_at' => $this->qc_at?->toIso8601String(),
             'ready_at' => $this->ready_at?->toIso8601String(),
             'delivered_at' => $this->delivered_at?->toIso8601String(),
             'cancelled_at' => $this->cancelled_at?->toIso8601String(),

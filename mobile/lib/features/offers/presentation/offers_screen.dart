@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/money/money_format.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/app_shell.dart';
 import '../../auth/application/session_controller.dart';
 import '../../expenses/presentation/expense_widgets.dart';
 import '../data/offers_repository.dart';
@@ -22,7 +23,7 @@ class OffersScreen extends ConsumerWidget {
     final slug = me?.slug ?? '';
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.offersTitle)),
+      appBar: AppBar(leading: const ShellMenuButton(), title: Text(l10n.offersTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showDialog<void>(context: context, builder: (_) => const _OfferDialog()),
         icon: const Icon(Icons.add),
@@ -42,9 +43,8 @@ class OffersScreen extends ConsumerWidget {
                   '/w/$slug',
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.start,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.primary),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(color: Theme.of(context).colorScheme.primary),
                 ),
               ],
             ),
@@ -64,7 +64,10 @@ class OffersScreen extends ConsumerWidget {
                       await ref.read(offersRepositoryProvider).save(id: offer.id, title: offer.title, isActive: active);
                       ref.invalidate(offersProvider);
                     },
-                    onEdit: () => showDialog<void>(context: context, builder: (_) => _OfferDialog(offer: offer)),
+                    onEdit: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => _OfferDialog(offer: offer),
+                    ),
                     onDelete: () async {
                       final confirmed = await showDialog<bool>(
                         context: context,
@@ -86,7 +89,10 @@ class OffersScreen extends ConsumerWidget {
               ],
             ),
             AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(offersProvider)),
-            _ => const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
+            _ => const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            ),
           },
         ],
       ),
@@ -191,7 +197,10 @@ class _OfferDialogState extends ConsumerState<_OfferDialog> {
       lastDate: DateTime(now.year + 2),
     );
     if (picked != null) {
-      setState(() => _expiresOn = '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}');
+      setState(
+        () => _expiresOn =
+            '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}',
+      );
     }
   }
 
@@ -215,7 +224,14 @@ class _OfferDialogState extends ConsumerState<_OfferDialog> {
     try {
       await ref
           .read(offersRepositoryProvider)
-          .save(id: widget.offer?.id, title: title, description: _description.text.trim(), price: price, expiresOn: _expiresOn, isActive: _isNew ? null : _active);
+          .save(
+            id: widget.offer?.id,
+            title: title,
+            description: _description.text.trim(),
+            price: price,
+            expiresOn: _expiresOn,
+            isActive: _isNew ? null : _active,
+          );
       ref.invalidate(offersProvider);
       if (mounted) {
         Navigator.of(context).pop();
@@ -242,7 +258,11 @@ class _OfferDialogState extends ConsumerState<_OfferDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(controller: _title, decoration: InputDecoration(labelText: l10n.offerTitleField), maxLength: 150),
+            TextField(
+              controller: _title,
+              decoration: InputDecoration(labelText: l10n.offerTitleField),
+              maxLength: 150,
+            ),
             TextField(
               controller: _description,
               decoration: InputDecoration(labelText: l10n.offerDescriptionField),
@@ -257,15 +277,10 @@ class _OfferDialogState extends ConsumerState<_OfferDialog> {
             const SizedBox(height: 8),
             Row(
               children: [
-                Expanded(
-                  child: Text(_expiresOn == null ? l10n.offerNoExpiry : '${l10n.offerExpires} $_expiresOn'),
-                ),
+                Expanded(child: Text(_expiresOn == null ? l10n.offerNoExpiry : '${l10n.offerExpires} $_expiresOn')),
                 TextButton(onPressed: _pickExpiry, child: Text(l10n.offerPickExpiry)),
                 if (_expiresOn != null)
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => setState(() => _expiresOn = null),
-                  ),
+                  IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _expiresOn = null)),
               ],
             ),
             if (!_isNew)
