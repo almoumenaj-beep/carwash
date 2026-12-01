@@ -17,7 +17,7 @@ use NumberFormatter;
 /**
  * A car wash business subscribed to the platform. Every operational record belongs to one tenant.
  */
-#[Fillable(['name', 'slug', 'locale', 'currency', 'timezone', 'vat_rate_bps', 'prices_include_vat', 'vat_number', 'appointment_grace_minutes', 'points_enabled', 'points_earn_amount', 'points_redeem_points', 'points_redeem_value', 'points_expiry_months', 'memberships_enabled', 'message_templates'])]
+#[Fillable(['name', 'slug', 'locale', 'currency', 'timezone', 'vat_rate_bps', 'prices_include_vat', 'vat_number', 'appointment_grace_minutes', 'queue_delay_minutes', 'points_enabled', 'points_earn_amount', 'points_redeem_points', 'points_redeem_value', 'points_expiry_months', 'memberships_enabled', 'message_templates'])]
 #[UseFactory(TenantFactory::class)]
 class Tenant extends Model
 {
@@ -35,6 +35,7 @@ class Tenant extends Model
         'vat_rate_bps' => 1000,
         'prices_include_vat' => true,
         'appointment_grace_minutes' => 30,
+        'queue_delay_minutes' => 20,
         'points_enabled' => false,
         'memberships_enabled' => false,
         'points_earn_amount' => 1000,
@@ -54,6 +55,7 @@ class Tenant extends Model
             'vat_rate_bps' => 'integer',
             'prices_include_vat' => 'boolean',
             'appointment_grace_minutes' => 'integer',
+            'queue_delay_minutes' => 'integer',
             'points_enabled' => 'boolean',
             'memberships_enabled' => 'boolean',
             'message_templates' => 'array',

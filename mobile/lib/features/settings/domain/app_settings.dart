@@ -12,6 +12,7 @@ class AppSettings {
     required this.pricesIncludeVat,
     required this.vatNumber,
     this.appointmentGraceMinutes,
+    this.queueDelayMinutes = defaultQueueDelayMinutes,
     this.pointsEnabled = false,
     this.pointsEarnAmount = 1000,
     this.pointsRedeemPoints = 100,
@@ -31,6 +32,7 @@ class AppSettings {
     pricesIncludeVat: json['prices_include_vat'] as bool,
     vatNumber: json['vat_number'] as String?,
     appointmentGraceMinutes: json['appointment_grace_minutes'] as int?,
+    queueDelayMinutes: json['queue_delay_minutes'] as int? ?? defaultQueueDelayMinutes,
     pointsEnabled: json['points_enabled'] as bool? ?? false,
     pointsEarnAmount: json['points_earn_amount'] as int? ?? 1000,
     pointsRedeemPoints: json['points_redeem_points'] as int? ?? 100,
@@ -56,6 +58,13 @@ class AppSettings {
   /// Minutes after its time a booked car may still come before the booking becomes a no-show; null leaves late
   /// bookings to the staff.
   final int? appointmentGraceMinutes;
+
+  /// Minutes a car may stay in one stage of the queue before it counts as delayed, on the queue and the home
+  /// screen; set by the owner.
+  final int queueDelayMinutes;
+
+  /// The delay used until the settings are loaded.
+  static const defaultQueueDelayMinutes = 20;
 
   /// Points: one is earned per [pointsEarnAmount] paid (minor units), [pointsRedeemPoints] of them take off
   /// [pointsRedeemValue] (minor units), and a balance lapses after [pointsExpiryMonths] without activity, or never.

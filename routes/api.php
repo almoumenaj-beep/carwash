@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\CashShiftController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\CustomerPointsController;
 use App\Http\Controllers\Api\V1\DailySalesReportController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DeviceStaffController;
 use App\Http\Controllers\Api\V1\EmployeeController;
@@ -82,6 +83,7 @@ Route::prefix('v1')->name('v1.')->group(function () {
         Route::post('orders/{order}/status', [OrderStatusController::class, 'store'])->name('orders.status.store');
         Route::post('orders/{order}/checkout', [OrderCheckoutController::class, 'store'])->name('orders.checkout.store');
 
+        Route::get('dashboard', DashboardController::class)->name('dashboard');
         Route::get('reports/daily-sales', DailySalesReportController::class)->name('reports.daily-sales');
         Route::get('reports/profit-loss', [FinancialReportController::class, 'profitAndLoss'])->name('reports.profit-loss');
         Route::get('reports/cash-flow', [FinancialReportController::class, 'cashFlow'])->name('reports.cash-flow');

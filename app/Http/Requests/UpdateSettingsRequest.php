@@ -39,6 +39,7 @@ class UpdateSettingsRequest extends FormRequest
             'points_redeem_value' => ['sometimes', 'integer', 'between:1,100000000'],
             'points_expiry_months' => ['sometimes', 'nullable', 'integer', 'between:1,120'],
             'appointment_grace_minutes' => ['sometimes', 'nullable', 'integer', 'between:5,720'],
+            'queue_delay_minutes' => ['sometimes', 'required', 'integer', 'between:5,240'],
         ];
     }
 }

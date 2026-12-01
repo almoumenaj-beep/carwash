@@ -51,6 +51,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
   late final _vatRate = TextEditingController(text: _formatRate(widget.settings.vatRate));
   late final _vatNumber = TextEditingController(text: widget.settings.vatNumber);
   late final _graceMinutes = TextEditingController(text: widget.settings.appointmentGraceMinutes?.toString());
+  late final _queueDelayMinutes = TextEditingController(text: '${widget.settings.queueDelayMinutes}');
   late bool _pricesIncludeVat = widget.settings.pricesIncludeVat;
   late bool _pointsEnabled = widget.settings.pointsEnabled;
   late bool _membershipsEnabled = widget.settings.membershipsEnabled;
@@ -75,6 +76,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
     _vatRate.dispose();
     _vatNumber.dispose();
     _graceMinutes.dispose();
+    _queueDelayMinutes.dispose();
     _pointsEarnAmount.dispose();
     _pointsRedeemPoints.dispose();
     _pointsRedeemValue.dispose();
@@ -118,6 +120,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
         'prices_include_vat': _pricesIncludeVat,
         'vat_number': _vatNumber.text.trim().isEmpty ? null : _vatNumber.text.trim(),
         'appointment_grace_minutes': int.tryParse(_graceMinutes.text.trim()),
+        'queue_delay_minutes': int.parse(_queueDelayMinutes.text.trim()),
         'memberships_enabled': _membershipsEnabled,
         'points_enabled': _pointsEnabled,
         if (_pointsEnabled) ...{
@@ -233,6 +236,27 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                 TextFormField(
                   controller: _vatNumber,
                   decoration: InputDecoration(labelText: l10n.vatNumber, errorText: _problem?.fieldError('vat_number')),
+                ),
+              ],
+            ),
+            _Section(
+              title: l10n.queueTitle,
+              children: [
+                TextFormField(
+                  controller: _queueDelayMinutes,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    labelText: l10n.queueDelayField,
+                    suffixText: l10n.minutesUnit,
+                    helperText: l10n.queueDelayHint,
+                    helperMaxLines: 3,
+                    errorText: _problem?.fieldError('queue_delay_minutes'),
+                  ),
+                  validator: (value) {
+                    final minutes = int.tryParse(value?.trim() ?? '');
+                    return minutes == null || minutes < 5 || minutes > 240 ? l10n.queueDelayInvalid : null;
+                  },
                 ),
               ],
             ),

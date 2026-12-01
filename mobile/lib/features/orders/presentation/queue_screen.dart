@@ -12,6 +12,8 @@ import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/me.dart';
+import '../../settings/data/settings_repository.dart';
+import '../../settings/domain/app_settings.dart';
 import '../data/orders_repository.dart';
 import '../domain/order.dart';
 import 'order_widgets.dart';
@@ -29,9 +31,6 @@ const _navyDeep = Color(0xFF0E1B30);
 const _navyCard = Color(0xFF13243F);
 const _gold = Color(0xFFC9A24B);
 
-/// How many minutes in one stage before a car counts as delayed and its elapsed time turns red.
-const _delayThresholdMinutes = 20;
-
 Color _statusColor(OrderStatus status) => switch (status) {
   OrderStatus.waiting => _waiting,
   OrderStatus.inProgress => _washing,
@@ -39,10 +38,10 @@ Color _statusColor(OrderStatus status) => switch (status) {
   OrderStatus.cancelled => _delayed,
 };
 
-/// The elapsed time is green under 10 minutes, orange under 20, then red.
-Color _elapsedColor(int minutes) {
-  if (minutes >= _delayThresholdMinutes) return _delayed;
-  if (minutes >= 10) return _washing;
+/// The elapsed time is green for the first half of the owner's delay limit, orange for the second half, then red.
+Color _elapsedColor(int minutes, int delayMinutes) {
+  if (minutes >= delayMinutes) return _delayed;
+  if (minutes * 2 >= delayMinutes) return _washing;
   return _ready;
 }
 
@@ -95,9 +94,7 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     if (branchId == null || !mounted) {
       return;
     }
-    for (final scope in QueueScope.values) {
-      ref.invalidate(branchOrdersProvider((branchId: branchId, scope: scope)));
-    }
+    ref.invalidate(branchOrdersProvider((branchId: branchId, scope: QueueScope.active)));
   }
 
   @override
@@ -128,9 +125,22 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     );
 
     return DefaultTabController(
-      length: 4,
+      length: 3,
       child: Scaffold(
-        appBar: AppBar(leading: const ShellMenuButton(), title: Text(l10n.queueTitle)),
+        appBar: AppBar(
+          leading: const ShellMenuButton(),
+          title: Text(l10n.queueTitle),
+          actions: [
+            IconButton(
+              tooltip: l10n.queueTodayTitle,
+              icon: const Icon(Icons.history),
+              onPressed: () async {
+                await context.push('/queue/today?branch=${branch.id}');
+                _reload();
+              },
+            ),
+          ],
+        ),
         floatingActionButton: Can(
           anyOf: const [Permissions.ordersCreate],
           child: FloatingActionButton.extended(
@@ -158,22 +168,81 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
                 _StatusItem('${l10n.queueTabWaiting} (${waitingList.length})', _waiting),
                 _StatusItem('${l10n.queueTabWashing} (${inProgress.length})', _washing),
                 _StatusItem('${l10n.statusReady} (${readyList.length})', _ready),
-                _StatusItem(l10n.queueTabToday),
               ],
             ),
             Expanded(
-              child: TabBarView(
-                children: [
-                  activeList(waitingList),
-                  activeList(inProgress),
-                  activeList(readyList),
-                  _TodayList(branchId: branch.id, onReload: _reload),
-                ],
-              ),
+              child: TabBarView(children: [activeList(waitingList), activeList(inProgress), activeList(readyList)]),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Every car checked in today at a branch, handed over and cancelled ones included, newest first: where a
+/// finished order is found again to refund it, see its invoice or thank the customer. Opened from the queue's
+/// bar and from the home screen's cars-today figure.
+class QueueTodayScreen extends ConsumerStatefulWidget {
+  const QueueTodayScreen({super.key, this.branchId});
+
+  /// The branch first shown; null for the user's first branch.
+  final String? branchId;
+
+  @override
+  ConsumerState<QueueTodayScreen> createState() => _QueueTodayScreenState();
+}
+
+class _QueueTodayScreenState extends ConsumerState<QueueTodayScreen> {
+  late String? _branchId = widget.branchId;
+  late final Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(QueueScreen.refreshEvery, (_) => _reload());
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  void _reload() {
+    final branchId = _branchId;
+    if (branchId != null && mounted) {
+      ref.invalidate(branchOrdersProvider((branchId: branchId, scope: QueueScope.today)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final branches = ref.watch(sessionProvider).value?.branches ?? const <BranchSummary>[];
+    final branch = branches.where((b) => b.id == _branchId).firstOrNull ?? branches.firstOrNull;
+    _branchId = branch?.id;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.queueTodayTitle)),
+      body: branch == null
+          ? Center(child: Text(l10n.noBranchAssigned))
+          : Column(
+              children: [
+                if (branches.length >= 2)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                    child: BranchChips(
+                      selected: branch.id,
+                      includeAll: false,
+                      onChanged: (id) => setState(() => _branchId = id),
+                    ),
+                  ),
+                Expanded(
+                  child: _TodayList(branchId: branch.id, onReload: _reload),
+                ),
+              ],
+            ),
     );
   }
 }
@@ -401,7 +470,8 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
     final order = widget.order;
     final customer = order.customer;
     final minutes = minutesSince(order.stageStartedAt);
-    final isDelayed = !widget.showStatus && minutes >= _delayThresholdMinutes;
+    final delayMinutes = ref.watch(settingsProvider).value?.queueDelayMinutes ?? AppSettings.defaultQueueDelayMinutes;
+    final isDelayed = !widget.showStatus && minutes >= delayMinutes;
     final canPay = ref.watch(sessionProvider).value?.can(Permissions.posCheckout) ?? false;
 
     String? primaryLabel;
@@ -455,7 +525,7 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  _ElapsedBadge(text: l10n.elapsedMinutes(minutes), color: _elapsedColor(minutes)),
+                  _ElapsedBadge(text: l10n.elapsedMinutes(minutes), color: _elapsedColor(minutes, delayMinutes)),
                 ],
               ),
               const SizedBox(height: 6),
@@ -477,30 +547,34 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
                   ),
                 ],
               ),
-              if (isDelayed) ...[
-                const SizedBox(height: 10),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: _delayed.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: _delayed.withValues(alpha: 0.5)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.warning_amber_rounded, size: 18, color: _delayed),
-                      const SizedBox(width: 6),
-                      Text(
-                        l10n.queueDelayed,
-                        style: const TextStyle(color: _delayed, fontWeight: FontWeight.w800, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
               const Spacer(),
               const SizedBox(height: 12),
+              // A small tag right above the action, as wide as its words.
+              if (isDelayed) ...[
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: _delayed.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _delayed.withValues(alpha: 0.5)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.warning_amber_rounded, size: 16, color: _delayed),
+                        const SizedBox(width: 6),
+                        Text(
+                          l10n.queueDelayed,
+                          style: const TextStyle(color: _delayed, fontWeight: FontWeight.w800, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
               primaryLabel != null
                   ? FilledButton.icon(
                       style: FilledButton.styleFrom(

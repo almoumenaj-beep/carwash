@@ -597,7 +597,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get queueTabQualityCheck => 'فحص';
 
   @override
-  String get queueTabToday => 'اليوم';
+  String get queueTodayTitle => 'سجل اليوم';
 
   @override
   String get queueEmpty => 'لا توجد سيارات هنا.';
@@ -2196,4 +2196,105 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteOfferConfirm => 'سيختفي من صفحة العملاء فوراً.';
+
+  @override
+  String get queueDelayField => 'متى تُعدّ السيارة متأخرة (بالدقائق)';
+
+  @override
+  String get queueDelayHint =>
+      'إذا بقيت السيارة في مرحلة واحدة (انتظار أو غسيل أو جاهزة) أكثر من هذا الوقت تظهر متأخرة في الطابور والرئيسية.';
+
+  @override
+  String get queueDelayInvalid => 'اكتب عدد الدقائق من 5 إلى 240';
+
+  @override
+  String get dashboardSubtitle => 'إليك ملخص المغسلة اليوم';
+
+  @override
+  String get dashboardOperationsTitle => 'حالة التشغيل الآن';
+
+  @override
+  String get dashboardCarsInWash => 'سيارات داخل المغسلة';
+
+  @override
+  String get dashboardWashEmpty => 'لا توجد سيارات في المغسلة الآن';
+
+  @override
+  String dashboardDelayed(int count) {
+    return 'سيارات متأخرة: $count';
+  }
+
+  @override
+  String dashboardDelayedHint(int minutes) {
+    return 'تجاوزت $minutes دقيقة في مرحلتها · اضغط لفتح الطابور';
+  }
+
+  @override
+  String get dashboardNoneDelayed => 'لا توجد سيارات متأخرة';
+
+  @override
+  String get dashboardSalesToday => 'إيراد اليوم';
+
+  @override
+  String dashboardVsLastWeek(String change, String weekday) {
+    return '$change% عن $weekday الماضي';
+  }
+
+  @override
+  String get dashboardCarsToday => 'سيارات اليوم';
+
+  @override
+  String dashboardDelivered(int count) {
+    return 'سُلّمت $count';
+  }
+
+  @override
+  String get dashboardBookingsToday => 'حجوزات اليوم';
+
+  @override
+  String dashboardNextBooking(String time) {
+    return 'القادم $time';
+  }
+
+  @override
+  String get dashboardNoMoreBookings => 'لا حجوزات قادمة اليوم';
+
+  @override
+  String get dashboardAverageWait => 'متوسط الانتظار';
+
+  @override
+  String get dashboardAverageWaitHint => 'من دخول الطابور حتى بدء الخدمة';
+
+  @override
+  String get dashboardAttentionTitle => 'يحتاج انتباهك';
+
+  @override
+  String dashboardPendingBookings(int count) {
+    return 'حجوزات بانتظار التأكيد: $count';
+  }
+
+  @override
+  String get dashboardPendingBookingsHint => 'وصلت من صفحة العملاء';
+
+  @override
+  String dashboardLowStock(int count) {
+    return 'مواد عند الحد الأدنى: $count';
+  }
+
+  @override
+  String dashboardUncountedShifts(int count) {
+    return 'صناديق لم تُعدّ: $count';
+  }
+
+  @override
+  String get dashboardUncountedShiftsHint => 'ورديات أُغلقت تلقائياً، عُدّها من تقرير المبيعات اليومية';
+
+  @override
+  String get dashboardSalesWeek => 'الإيرادات · آخر 7 أيام';
+
+  @override
+  String get dashboardToday => 'اليوم';
+
+  @override
+  String get dashboardQuickActions => 'إجراءات سريعة';
 }

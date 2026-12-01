@@ -1130,11 +1130,11 @@ abstract class AppLocalizations {
   /// **'QC'**
   String get queueTabQualityCheck;
 
-  /// No description provided for @queueTabToday.
+  /// No description provided for @queueTodayTitle.
   ///
   /// In en, this message translates to:
-  /// **'Today'**
-  String get queueTabToday;
+  /// **'Today\'s cars'**
+  String get queueTodayTitle;
 
   /// No description provided for @queueEmpty.
   ///
@@ -4015,6 +4015,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It disappears from the customer page right away.'**
   String get deleteOfferConfirm;
+
+  /// No description provided for @queueDelayField.
+  ///
+  /// In en, this message translates to:
+  /// **'When a car counts as delayed (minutes)'**
+  String get queueDelayField;
+
+  /// No description provided for @queueDelayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A car that stays longer than this in one stage (waiting, washing or ready) shows as delayed on the queue and the home screen.'**
+  String get queueDelayHint;
+
+  /// No description provided for @queueDelayInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 5 to 240 minutes'**
+  String get queueDelayInvalid;
+
+  /// No description provided for @dashboardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is your car wash today'**
+  String get dashboardSubtitle;
+
+  /// No description provided for @dashboardOperationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right now'**
+  String get dashboardOperationsTitle;
+
+  /// No description provided for @dashboardCarsInWash.
+  ///
+  /// In en, this message translates to:
+  /// **'cars in the wash'**
+  String get dashboardCarsInWash;
+
+  /// No description provided for @dashboardWashEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No cars in the wash right now'**
+  String get dashboardWashEmpty;
+
+  /// No description provided for @dashboardDelayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delayed: {count}'**
+  String dashboardDelayed(int count);
+
+  /// No description provided for @dashboardDelayedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {minutes} min in their stage · open the queue'**
+  String dashboardDelayedHint(int minutes);
+
+  /// No description provided for @dashboardNoneDelayed.
+  ///
+  /// In en, this message translates to:
+  /// **'No car is delayed'**
+  String get dashboardNoneDelayed;
+
+  /// No description provided for @dashboardSalesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales today'**
+  String get dashboardSalesToday;
+
+  /// No description provided for @dashboardVsLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{change}% on last {weekday}'**
+  String dashboardVsLastWeek(String change, String weekday);
+
+  /// No description provided for @dashboardCarsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Cars today'**
+  String get dashboardCarsToday;
+
+  /// No description provided for @dashboardDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} handed over'**
+  String dashboardDelivered(int count);
+
+  /// No description provided for @dashboardBookingsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings today'**
+  String get dashboardBookingsToday;
+
+  /// No description provided for @dashboardNextBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Next at {time}'**
+  String dashboardNextBooking(String time);
+
+  /// No description provided for @dashboardNoMoreBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'None still to come'**
+  String get dashboardNoMoreBookings;
+
+  /// No description provided for @dashboardAverageWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Average wait'**
+  String get dashboardAverageWait;
+
+  /// No description provided for @dashboardAverageWaitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From joining the queue to the wash starting'**
+  String get dashboardAverageWaitHint;
+
+  /// No description provided for @dashboardAttentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your attention'**
+  String get dashboardAttentionTitle;
+
+  /// No description provided for @dashboardPendingBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings to confirm: {count}'**
+  String dashboardPendingBookings(int count);
+
+  /// No description provided for @dashboardPendingBookingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Made on the customer page'**
+  String get dashboardPendingBookingsHint;
+
+  /// No description provided for @dashboardLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials at their minimum: {count}'**
+  String dashboardLowStock(int count);
+
+  /// No description provided for @dashboardUncountedShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawers not counted: {count}'**
+  String dashboardUncountedShifts(int count);
+
+  /// No description provided for @dashboardUncountedShiftsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifts closed on their own; count them on the daily sales report'**
+  String get dashboardUncountedShiftsHint;
+
+  /// No description provided for @dashboardSalesWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales · last 7 days'**
+  String get dashboardSalesWeek;
+
+  /// No description provided for @dashboardToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dashboardToday;
+
+  /// No description provided for @dashboardQuickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get dashboardQuickActions;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

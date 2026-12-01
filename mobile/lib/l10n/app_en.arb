@@ -271,7 +271,7 @@
   "queueTabWaiting": "Waiting",
   "queueTabWashing": "Washing",
   "queueTabQualityCheck": "QC",
-  "queueTabToday": "Today",
+  "queueTodayTitle": "Today's cars",
   "queueEmpty": "No cars here.",
   "noBranchAssigned": "You are not assigned to a branch yet.",
   "statusWaiting": "Waiting",
@@ -1192,5 +1192,92 @@
   "offerExpires": "Until",
   "offerActiveField": "Shown on the customer page",
   "deleteOfferTitle": "Delete the offer?",
-  "deleteOfferConfirm": "It disappears from the customer page right away."
+  "deleteOfferConfirm": "It disappears from the customer page right away.",
+  "queueDelayField": "When a car counts as delayed (minutes)",
+  "queueDelayHint": "A car that stays longer than this in one stage (waiting, washing or ready) shows as delayed on the queue and the home screen.",
+  "queueDelayInvalid": "Enter 5 to 240 minutes",
+  "dashboardSubtitle": "Here is your car wash today",
+  "dashboardOperationsTitle": "Right now",
+  "dashboardCarsInWash": "cars in the wash",
+  "dashboardWashEmpty": "No cars in the wash right now",
+  "dashboardDelayed": "Delayed: {count}",
+  "@dashboardDelayed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardDelayedHint": "Over {minutes} min in their stage · open the queue",
+  "@dashboardDelayedHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardNoneDelayed": "No car is delayed",
+  "dashboardSalesToday": "Sales today",
+  "dashboardVsLastWeek": "{change}% on last {weekday}",
+  "@dashboardVsLastWeek": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardCarsToday": "Cars today",
+  "dashboardDelivered": "{count} handed over",
+  "@dashboardDelivered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardBookingsToday": "Bookings today",
+  "dashboardNextBooking": "Next at {time}",
+  "@dashboardNextBooking": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNoMoreBookings": "None still to come",
+  "dashboardAverageWait": "Average wait",
+  "dashboardAverageWaitHint": "From joining the queue to the wash starting",
+  "dashboardAttentionTitle": "Needs your attention",
+  "dashboardPendingBookings": "Bookings to confirm: {count}",
+  "@dashboardPendingBookings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardPendingBookingsHint": "Made on the customer page",
+  "dashboardLowStock": "Materials at their minimum: {count}",
+  "@dashboardLowStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardUncountedShifts": "Drawers not counted: {count}",
+  "@dashboardUncountedShifts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardUncountedShiftsHint": "Shifts closed on their own; count them on the daily sales report",
+  "dashboardSalesWeek": "Sales · last 7 days",
+  "dashboardToday": "Today",
+  "dashboardQuickActions": "Quick actions"
 }

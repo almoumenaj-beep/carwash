@@ -586,7 +586,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get queueTabQualityCheck => 'QC';
 
   @override
-  String get queueTabToday => 'Today';
+  String get queueTodayTitle => 'Today\'s cars';
 
   @override
   String get queueEmpty => 'No cars here.';
@@ -2172,4 +2172,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteOfferConfirm => 'It disappears from the customer page right away.';
+
+  @override
+  String get queueDelayField => 'When a car counts as delayed (minutes)';
+
+  @override
+  String get queueDelayHint =>
+      'A car that stays longer than this in one stage (waiting, washing or ready) shows as delayed on the queue and the home screen.';
+
+  @override
+  String get queueDelayInvalid => 'Enter 5 to 240 minutes';
+
+  @override
+  String get dashboardSubtitle => 'Here is your car wash today';
+
+  @override
+  String get dashboardOperationsTitle => 'Right now';
+
+  @override
+  String get dashboardCarsInWash => 'cars in the wash';
+
+  @override
+  String get dashboardWashEmpty => 'No cars in the wash right now';
+
+  @override
+  String dashboardDelayed(int count) {
+    return 'Delayed: $count';
+  }
+
+  @override
+  String dashboardDelayedHint(int minutes) {
+    return 'Over $minutes min in their stage · open the queue';
+  }
+
+  @override
+  String get dashboardNoneDelayed => 'No car is delayed';
+
+  @override
+  String get dashboardSalesToday => 'Sales today';
+
+  @override
+  String dashboardVsLastWeek(String change, String weekday) {
+    return '$change% on last $weekday';
+  }
+
+  @override
+  String get dashboardCarsToday => 'Cars today';
+
+  @override
+  String dashboardDelivered(int count) {
+    return '$count handed over';
+  }
+
+  @override
+  String get dashboardBookingsToday => 'Bookings today';
+
+  @override
+  String dashboardNextBooking(String time) {
+    return 'Next at $time';
+  }
+
+  @override
+  String get dashboardNoMoreBookings => 'None still to come';
+
+  @override
+  String get dashboardAverageWait => 'Average wait';
+
+  @override
+  String get dashboardAverageWaitHint => 'From joining the queue to the wash starting';
+
+  @override
+  String get dashboardAttentionTitle => 'Needs your attention';
+
+  @override
+  String dashboardPendingBookings(int count) {
+    return 'Bookings to confirm: $count';
+  }
+
+  @override
+  String get dashboardPendingBookingsHint => 'Made on the customer page';
+
+  @override
+  String dashboardLowStock(int count) {
+    return 'Materials at their minimum: $count';
+  }
+
+  @override
+  String dashboardUncountedShifts(int count) {
+    return 'Drawers not counted: $count';
+  }
+
+  @override
+  String get dashboardUncountedShiftsHint => 'Shifts closed on their own; count them on the daily sales report';
+
+  @override
+  String get dashboardSalesWeek => 'Sales · last 7 days';
+
+  @override
+  String get dashboardToday => 'Today';
+
+  @override
+  String get dashboardQuickActions => 'Quick actions';
 }

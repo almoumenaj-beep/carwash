@@ -111,6 +111,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, state) => CheckInScreen(branchId: state.uri.queryParameters['branch']!),
               ),
               GoRoute(
+                path: 'today',
+                builder: (_, state) => QueueTodayScreen(branchId: state.uri.queryParameters['branch']),
+              ),
+              GoRoute(
                 path: ':orderId',
                 builder: (_, state) => OrderScreen(orderId: state.pathParameters['orderId']!),
               ),

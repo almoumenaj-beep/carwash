@@ -3,9 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/route_permissions.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../appointments/application/booking_alerts.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/me.dart';
 import 'app_shell.dart';
@@ -103,126 +101,15 @@ List<HomeGroup> sectionGroups(AppLocalizations l10n) => [
 List<HomeSection> openable(List<HomeSection> sections, Me me) =>
     sections.where((section) => canOpen(section.path, me)).toList();
 
-/// The daily sections as tiles, then a card per group; a group with one section the user may open opens it
-/// directly. Everything is shown only to staff holding its permission.
-class HomeSectionsMenu extends ConsumerWidget {
-  const HomeSectionsMenu({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final me = ref.watch(sessionProvider).value;
-    if (me == null) {
-      return const SizedBox.shrink();
-    }
-
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    // Navy tiles with gold icons, as in the logo; gold alone is kept for what is chosen.
-    final tileColor = theme.brightness == Brightness.dark ? theme.colorScheme.surfaceContainerHighest : AppTheme.navy;
-    // Headings in gold, as in the side menu; a deeper gold on the light page so it still reads.
-    final headingStyle = theme.textTheme.titleMedium?.copyWith(
-      color: theme.colorScheme.tertiary,
-      fontWeight: FontWeight.w700,
-    );
-    final daily = openable(dailySections(l10n), me);
-    // Website bookings awaiting confirmation, for the badge on the appointments tile.
-    final pendingBookings = ref.watch(pendingBookingsCountProvider);
-    final groups = [
-      for (final group in sectionGroups(l10n))
-        if (openable(group.sections, me) case final sections when sections.isNotEmpty)
-          (group: group, sections: sections),
-    ];
-
-    if (daily.isEmpty && groups.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(l10n.noSectionsYet, textAlign: TextAlign.center),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (daily.isNotEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-            child: Text(l10n.groupDaily, style: headingStyle),
-          ),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              // Two tiles a row on phones, more as the screen widens.
-              final perRow = (constraints.maxWidth / 200).floor().clamp(2, 5);
-              final width = (constraints.maxWidth - 8 * (perRow - 1)) / perRow;
-              return Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final section in daily)
-                    SizedBox(
-                      width: width,
-                      child: Card(
-                        margin: EdgeInsets.zero,
-                        color: tileColor,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () => context.push(section.path),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
-                            child: Column(
-                              children: [
-                                Badge(
-                                  isLabelVisible: section.path == '/appointments' && pendingBookings > 0,
-                                  label: Text('$pendingBookings'),
-                                  child: Icon(section.icon, size: 32, color: AppTheme.lightGold),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  section.title,
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-        ],
-        if (groups.isNotEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-            child: Text(l10n.groupMore, style: headingStyle),
-          ),
-          Card(
-            margin: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (final (:group, :sections) in groups)
-                  ListTile(
-                    leading: Icon(group.icon),
-                    title: Text(sections.length == 1 ? sections.single.title : group.title),
-                    subtitle: Text(
-                      sections.length == 1
-                          ? sections.single.subtitle
-                          : sections.map((section) => section.title).join('، '),
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push(sections.length == 1 ? sections.single.path : '/more/${group.id}'),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
+/// The home screen's bottom buttons, at most four, from the daily sections the user may open: issuing
+/// materials takes the customers' place for those allowed to issue them (owner, managers, store keepers), since
+/// they do it many times a day while reception and cashiers find customers when checking a car in.
+List<HomeSection> quickActionsFor(List<HomeSection> openableDaily) {
+  final issuesMaterials = openableDaily.any((section) => section.path == '/stock-issue');
+  return openableDaily
+      .where((section) => section.path != (issuesMaterials ? '/customers' : '/stock-issue'))
+      .take(4)
+      .toList();
 }
 
 /// The sections of one group that the user may open.

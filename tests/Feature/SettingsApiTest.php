@@ -33,7 +33,17 @@ class SettingsApiTest extends TestCase
             ->assertJsonPath('data.timezone', 'Asia/Bahrain')
             ->assertJsonPath('data.vat_rate', 10)
             ->assertJsonPath('data.prices_include_vat', true)
-            ->assertJsonPath('data.appointment_grace_minutes', 30);
+            ->assertJsonPath('data.appointment_grace_minutes', 30)
+            ->assertJsonPath('data.queue_delay_minutes', 20);
+    }
+
+    public function test_the_owner_sets_when_a_car_in_the_queue_counts_as_delayed(): void
+    {
+        Sanctum::actingAs($this->createStaff($this->tenant, DefaultRole::Owner));
+
+        $this->patchJson('/api/v1/settings', ['queue_delay_minutes' => 45])->assertOk()->assertJsonPath('data.queue_delay_minutes', 45);
+        $this->patchJson('/api/v1/settings', ['queue_delay_minutes' => null])->assertUnprocessable()->assertJsonValidationErrors('queue_delay_minutes');
+        $this->patchJson('/api/v1/settings', ['queue_delay_minutes' => 2])->assertUnprocessable()->assertJsonValidationErrors('queue_delay_minutes');
     }
 
     public function test_the_booking_grace_time_is_set_or_switched_off(): void

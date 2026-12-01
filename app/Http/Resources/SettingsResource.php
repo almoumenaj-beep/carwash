@@ -32,6 +32,7 @@ class SettingsResource extends JsonResource
             'prices_include_vat' => $this->prices_include_vat,
             'vat_number' => $this->vat_number,
             'appointment_grace_minutes' => $this->appointment_grace_minutes,
+            'queue_delay_minutes' => $this->queue_delay_minutes,
             'points_enabled' => $this->points_enabled,
             'memberships_enabled' => $this->memberships_enabled,
             'message_templates' => $this->message_templates ?? (object) [],
