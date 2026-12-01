@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\FinancialReportController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceRefundController;
+use App\Http\Controllers\Api\V1\ManagementReportController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MembershipController;
 use App\Http\Controllers\Api\V1\MePasswordController;
@@ -87,6 +88,9 @@ Route::prefix('v1')->name('v1.')->group(function () {
         Route::get('reports/daily-sales', DailySalesReportController::class)->name('reports.daily-sales');
         Route::get('reports/profit-loss', [FinancialReportController::class, 'profitAndLoss'])->name('reports.profit-loss');
         Route::get('reports/cash-flow', [FinancialReportController::class, 'cashFlow'])->name('reports.cash-flow');
+        Route::get('reports/cash-control', [ManagementReportController::class, 'cashControl'])->name('reports.cash-control');
+        Route::get('reports/operations', [ManagementReportController::class, 'operations'])->name('reports.operations');
+        Route::get('reports/customers', [ManagementReportController::class, 'customers'])->name('reports.customers');
 
         Route::apiResource('expense-categories', ExpenseCategoryController::class)->except('show');
         Route::apiResource('suppliers', SupplierController::class)->only(['index', 'store', 'update']);

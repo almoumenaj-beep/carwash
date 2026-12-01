@@ -1279,5 +1279,92 @@
   "dashboardUncountedShiftsHint": "Shifts closed on their own; count them on the daily sales report",
   "dashboardSalesWeek": "Sales · last 7 days",
   "dashboardToday": "Today",
-  "dashboardQuickActions": "Quick actions"
+  "dashboardQuickActions": "Quick actions",
+  "messageTemplateComeback": "We miss you",
+  "reportsTitle": "Reports",
+  "reportsSubtitle": "Sales, profit, drawers, operations and customers",
+  "cashControlTitle": "Drawers and discounts",
+  "cashControlHint": "Cash short or over, discounts and refunds, and who gave them",
+  "operationsReportTitle": "Operations",
+  "operationsReportHint": "Time in each stage and the share of cars delayed",
+  "customersReportTitle": "Customers report",
+  "customersReportHint": "New, returning, most frequent, and those who stopped coming",
+  "materialsUsageHint": "Stock and the materials used each day",
+  "cashShort": "Cash short",
+  "cashOver": "Cash over",
+  "discountsSection": "Discounts",
+  "drawersSection": "Drawers",
+  "drawersSummary": "{closed} shifts closed, {counted} of them counted",
+  "@drawersSummary": {
+    "placeholders": {
+      "closed": {
+        "type": "int"
+      },
+      "counted": {
+        "type": "int"
+      }
+    }
+  },
+  "drawersAllMatched": "Every drawer matched",
+  "notCounted": "Not counted",
+  "timesCount": "{count} times",
+  "@timesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "largestSection": "Largest",
+  "noReason": "No reason given",
+  "noCarsInPeriod": "No cars were checked in during this period",
+  "opsCheckedIn": "Cars checked in",
+  "opsDelivered": "Handed over",
+  "opsCancelled": "Cancelled",
+  "opsDelayedShare": "Delayed",
+  "stageTimesSection": "Average time in each stage",
+  "stageWaiting": "Waiting for the wash",
+  "stageWashing": "Washing and check",
+  "stagePickup": "Ready until picked up",
+  "stageTotal": "Check-in to hand-over",
+  "slowestStageNote": "The longest stage, in red, is where the wash is held up.",
+  "delayedNote": "A car counts as delayed after {minutes} minutes in one stage, as set in the settings.",
+  "@delayedNote": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "custVisited": "Customers who came",
+  "custNew": "New",
+  "custReturning": "Returning",
+  "custWithout": "Cars without a customer",
+  "topCustomersSection": "Most frequent",
+  "visitsCount": "{count} visits",
+  "@visitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lapsedSection": "Not back for {days} days",
+  "@lapsedSection": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "lapsedNote": "Send them the \"We miss you\" message from the WhatsApp button; its wording is in the message templates.",
+  "lastVisit": "Last visit {date}",
+  "@lastVisit": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noLapsed": "Every customer has been back lately"
 }

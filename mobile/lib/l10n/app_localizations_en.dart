@@ -2273,4 +2273,143 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardQuickActions => 'Quick actions';
+
+  @override
+  String get messageTemplateComeback => 'We miss you';
+
+  @override
+  String get reportsTitle => 'Reports';
+
+  @override
+  String get reportsSubtitle => 'Sales, profit, drawers, operations and customers';
+
+  @override
+  String get cashControlTitle => 'Drawers and discounts';
+
+  @override
+  String get cashControlHint => 'Cash short or over, discounts and refunds, and who gave them';
+
+  @override
+  String get operationsReportTitle => 'Operations';
+
+  @override
+  String get operationsReportHint => 'Time in each stage and the share of cars delayed';
+
+  @override
+  String get customersReportTitle => 'Customers report';
+
+  @override
+  String get customersReportHint => 'New, returning, most frequent, and those who stopped coming';
+
+  @override
+  String get materialsUsageHint => 'Stock and the materials used each day';
+
+  @override
+  String get cashShort => 'Cash short';
+
+  @override
+  String get cashOver => 'Cash over';
+
+  @override
+  String get discountsSection => 'Discounts';
+
+  @override
+  String get drawersSection => 'Drawers';
+
+  @override
+  String drawersSummary(int closed, int counted) {
+    return '$closed shifts closed, $counted of them counted';
+  }
+
+  @override
+  String get drawersAllMatched => 'Every drawer matched';
+
+  @override
+  String get notCounted => 'Not counted';
+
+  @override
+  String timesCount(int count) {
+    return '$count times';
+  }
+
+  @override
+  String get largestSection => 'Largest';
+
+  @override
+  String get noReason => 'No reason given';
+
+  @override
+  String get noCarsInPeriod => 'No cars were checked in during this period';
+
+  @override
+  String get opsCheckedIn => 'Cars checked in';
+
+  @override
+  String get opsDelivered => 'Handed over';
+
+  @override
+  String get opsCancelled => 'Cancelled';
+
+  @override
+  String get opsDelayedShare => 'Delayed';
+
+  @override
+  String get stageTimesSection => 'Average time in each stage';
+
+  @override
+  String get stageWaiting => 'Waiting for the wash';
+
+  @override
+  String get stageWashing => 'Washing and check';
+
+  @override
+  String get stagePickup => 'Ready until picked up';
+
+  @override
+  String get stageTotal => 'Check-in to hand-over';
+
+  @override
+  String get slowestStageNote => 'The longest stage, in red, is where the wash is held up.';
+
+  @override
+  String delayedNote(int minutes) {
+    return 'A car counts as delayed after $minutes minutes in one stage, as set in the settings.';
+  }
+
+  @override
+  String get custVisited => 'Customers who came';
+
+  @override
+  String get custNew => 'New';
+
+  @override
+  String get custReturning => 'Returning';
+
+  @override
+  String get custWithout => 'Cars without a customer';
+
+  @override
+  String get topCustomersSection => 'Most frequent';
+
+  @override
+  String visitsCount(int count) {
+    return '$count visits';
+  }
+
+  @override
+  String lapsedSection(int days) {
+    return 'Not back for $days days';
+  }
+
+  @override
+  String get lapsedNote =>
+      'Send them the \"We miss you\" message from the WhatsApp button; its wording is in the message templates.';
+
+  @override
+  String lastVisit(String date) {
+    return 'Last visit $date';
+  }
+
+  @override
+  String get noLapsed => 'Every customer has been back lately';
 }

@@ -6,9 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/money/money_format.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../appointments/application/booking_alerts.dart';
 import '../domain/home_dashboard.dart';
-import 'home_sections.dart';
 
 /// The stage colours of the queue: waiting blue, washing amber, ready green, delayed red.
 const _waiting = Color(0xFF3B82F6);
@@ -200,7 +198,7 @@ class _DelayedRow extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => context.push('/queue'),
+        onTap: () => context.go('/queue'),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
@@ -266,7 +264,7 @@ class _TodayFigures extends ConsumerWidget {
             null => null,
           },
           noteColor: (sales.changePercent ?? 0) >= 0 ? upColor : downColor,
-          onTap: () => context.push('/reports'),
+          onTap: () => context.push('/reports/daily'),
         ),
       if (cars != null)
         _FigureTile(
@@ -287,7 +285,7 @@ class _TodayFigures extends ConsumerWidget {
             ),
             null => l10n.dashboardNoMoreBookings,
           },
-          onTap: () => context.push('/appointments'),
+          onTap: () => context.go('/appointments'),
         ),
       if (cars != null)
         _FigureTile(
@@ -422,7 +420,7 @@ class _AttentionCard extends StatelessWidget {
           color: _washing,
           title: l10n.dashboardUncountedShifts(uncounted),
           subtitle: l10n.dashboardUncountedShiftsHint,
-          path: '/reports',
+          path: '/reports/daily',
         ),
     ];
 
@@ -509,7 +507,7 @@ class _SalesWeekCard extends ConsumerWidget {
       margin: EdgeInsets.zero,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => context.push('/reports'),
+        onTap: () => context.push('/reports/daily'),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -608,116 +606,6 @@ class _DayBar extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// The daily sections as large buttons along the bottom, within thumb reach: the queue first in gold, the rest
-/// in navy, with the bookings awaiting confirmation on the bookings button.
-class QuickActionsBar extends ConsumerWidget {
-  const QuickActionsBar({super.key, required this.sections});
-
-  final List<HomeSection> sections;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final pendingBookings = ref.watch(pendingBookingsCountProvider);
-
-    return Semantics(
-      container: true,
-      label: l10n.dashboardQuickActions,
-      child: Material(
-        color: isDark ? theme.colorScheme.surfaceContainerLow : Colors.white,
-        elevation: 8,
-        shadowColor: Colors.black26,
-        shape: Border(
-          top: BorderSide(color: AppTheme.gold.withValues(alpha: isDark ? 0.35 : 0.45)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            child: Row(
-              children: [
-                for (final (index, section) in sections.indexed) ...[
-                  if (index > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: _QuickAction(
-                      section: section,
-                      isPrimary: index == 0,
-                      badge: section.path == '/appointments' && pendingBookings > 0 ? pendingBookings : null,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickAction extends StatelessWidget {
-  const _QuickAction({required this.section, required this.isPrimary, this.badge});
-
-  final HomeSection section;
-  final bool isPrimary;
-  final int? badge;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final navy = theme.brightness == Brightness.dark ? theme.colorScheme.surfaceContainerHighest : AppTheme.navy;
-    final foreground = isPrimary ? AppTheme.deepNavy : Colors.white;
-
-    return SizedBox(
-      height: 72,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: isPrimary
-              ? const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [AppTheme.lightGold, AppTheme.gold],
-                )
-              : null,
-          color: isPrimary ? null : navy,
-          borderRadius: BorderRadius.circular(16),
-          border: isPrimary ? null : Border.all(color: AppTheme.lightGold.withValues(alpha: 0.4)),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => context.push(section.path),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Badge(
-                  isLabelVisible: badge != null,
-                  label: Text('${badge ?? ''}'),
-                  child: Icon(section.icon, size: 26, color: isPrimary ? AppTheme.deepNavy : AppTheme.lightGold),
-                ),
-                const SizedBox(height: 6),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      section.title,
-                      style: theme.textTheme.labelLarge?.copyWith(color: foreground, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

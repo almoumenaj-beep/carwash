@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../appointments/application/booking_alerts.dart';
 import '../../auth/application/session_controller.dart';
 import 'home_sections.dart';
+import 'shell_tab_bar.dart';
 
 abstract final class Breakpoints {
   /// The widest a page's content grows to, so lists and forms stay readable on large screens.
@@ -35,9 +36,13 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final menuBackground = isDark ? AppTheme.deepNavy : AppTheme.navy;
+    final tabs = _tabs(AppLocalizations.of(context));
 
     return Scaffold(
       key: _scaffoldKey,
+      bottomNavigationBar: tabs.any((tab) => tab.path == widget.location)
+          ? ShellTabBar(tabs: tabs, location: widget.location)
+          : null,
       drawer: Drawer(
         width: 280,
         child: _SideMenu(location: widget.location, background: menuBackground, closeOnSelect: true),
@@ -57,6 +62,19 @@ class _AppShellState extends ConsumerState<AppShell> {
       ),
     );
   }
+
+  /// Home and the daily sections the signed-in user may open; empty while nobody is signed in.
+  List<HomeSection> _tabs(AppLocalizations l10n) {
+    final me = ref.watch(sessionProvider).value;
+    if (me == null) {
+      return const [];
+    }
+
+    return [
+      (path: '/', icon: Icons.home_outlined, title: l10n.homeTitle, subtitle: ''),
+      ...quickActionsFor(openable(dailySections(l10n), me)),
+    ];
+  }
 }
 
 /// Exposes the shell's drawer so nested screens can open it from their own AppBar.
@@ -72,12 +90,18 @@ class ShellDrawerScope extends InheritedWidget {
   bool updateShouldNotify(ShellDrawerScope oldWidget) => onMenuPressed != oldWidget.onMenuPressed;
 }
 
-/// The hamburger that opens the shell's menu; use in every top-level screen's app bar.
+/// The hamburger that opens the shell's menu; use in every top-level screen's app bar. A screen opened on top of
+/// another (from the home screen's buttons or a link) gets a back arrow here instead, so the way back is where
+/// people expect it; one opened from the side menu replaces the screen before it and keeps the hamburger.
 class ShellMenuButton extends StatelessWidget {
   const ShellMenuButton({super.key});
 
   @override
   Widget build(BuildContext context) {
+    if (Navigator.of(context).canPop()) {
+      return const BackButton();
+    }
+
     return IconButton(
       tooltip: AppLocalizations.of(context).menuTooltip,
       icon: const Icon(Icons.menu),

@@ -2297,4 +2297,142 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboardQuickActions => 'إجراءات سريعة';
+
+  @override
+  String get messageTemplateComeback => 'اشتقنا لك';
+
+  @override
+  String get reportsTitle => 'التقارير';
+
+  @override
+  String get reportsSubtitle => 'المبيعات والأرباح والصناديق والتشغيل والعملاء';
+
+  @override
+  String get cashControlTitle => 'الصناديق والخصومات';
+
+  @override
+  String get cashControlHint => 'عجز وزيادة الصناديق، والخصومات والمرتجعات ومن سواها';
+
+  @override
+  String get operationsReportTitle => 'التشغيل';
+
+  @override
+  String get operationsReportHint => 'الوقت في كل مرحلة ونسبة السيارات المتأخرة';
+
+  @override
+  String get customersReportTitle => 'تقرير العملاء';
+
+  @override
+  String get customersReportHint => 'الجدد والعائدون والأكثر زيارة ومن انقطع';
+
+  @override
+  String get materialsUsageHint => 'المخزون واستهلاك المواد يومياً';
+
+  @override
+  String get cashShort => 'عجز الصناديق';
+
+  @override
+  String get cashOver => 'زيادة الصناديق';
+
+  @override
+  String get discountsSection => 'الخصومات';
+
+  @override
+  String get drawersSection => 'الصناديق';
+
+  @override
+  String drawersSummary(int closed, int counted) {
+    return 'أُغلقت $closed وردية، عُدّ منها $counted';
+  }
+
+  @override
+  String get drawersAllMatched => 'كل الصناديق مطابقة';
+
+  @override
+  String get notCounted => 'لم يُعدّ';
+
+  @override
+  String timesCount(int count) {
+    return '$count مرة';
+  }
+
+  @override
+  String get largestSection => 'الأكبر';
+
+  @override
+  String get noReason => 'بدون سبب';
+
+  @override
+  String get noCarsInPeriod => 'لم تدخل سيارات في هذه الفترة';
+
+  @override
+  String get opsCheckedIn => 'سيارات دخلت';
+
+  @override
+  String get opsDelivered => 'سُلّمت';
+
+  @override
+  String get opsCancelled => 'أُلغيت';
+
+  @override
+  String get opsDelayedShare => 'متأخرة';
+
+  @override
+  String get stageTimesSection => 'متوسط الوقت في كل مرحلة';
+
+  @override
+  String get stageWaiting => 'الانتظار قبل الغسيل';
+
+  @override
+  String get stageWashing => 'الغسيل والفحص';
+
+  @override
+  String get stagePickup => 'جاهزة حتى الاستلام';
+
+  @override
+  String get stageTotal => 'من الدخول حتى التسليم';
+
+  @override
+  String get slowestStageNote => 'المرحلة الأطول (بالأحمر) هي وين تتعطل المغسلة.';
+
+  @override
+  String delayedNote(int minutes) {
+    return 'السيارة تُعدّ متأخرة إذا بقيت أكثر من $minutes دقيقة في مرحلة واحدة، حسب الإعدادات.';
+  }
+
+  @override
+  String get custVisited => 'زبائن زاروا';
+
+  @override
+  String get custNew => 'جدد';
+
+  @override
+  String get custReturning => 'عائدون';
+
+  @override
+  String get custWithout => 'سيارات بدون زبون مسجّل';
+
+  @override
+  String get topCustomersSection => 'الأكثر زيارة';
+
+  @override
+  String visitsCount(int count) {
+    return '$count زيارة';
+  }
+
+  @override
+  String lapsedSection(int days) {
+    return 'لم يرجعوا منذ $days يوماً';
+  }
+
+  @override
+  String get lapsedNote => 'أرسل لهم رسالة «اشتقنا لك» من زر الواتساب، وتعدّل نصها من قوالب الرسائل.';
+
+  @override
+  String lastVisit(String date) {
+    return 'آخر زيارة $date';
+  }
+
+  @override
+  String get noLapsed => 'كل زبائنك زاروك مؤخراً';
 }

@@ -4183,6 +4183,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quick actions'**
   String get dashboardQuickActions;
+
+  /// No description provided for @messageTemplateComeback.
+  ///
+  /// In en, this message translates to:
+  /// **'We miss you'**
+  String get messageTemplateComeback;
+
+  /// No description provided for @reportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get reportsTitle;
+
+  /// No description provided for @reportsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales, profit, drawers, operations and customers'**
+  String get reportsSubtitle;
+
+  /// No description provided for @cashControlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawers and discounts'**
+  String get cashControlTitle;
+
+  /// No description provided for @cashControlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash short or over, discounts and refunds, and who gave them'**
+  String get cashControlHint;
+
+  /// No description provided for @operationsReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations'**
+  String get operationsReportTitle;
+
+  /// No description provided for @operationsReportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in each stage and the share of cars delayed'**
+  String get operationsReportHint;
+
+  /// No description provided for @customersReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers report'**
+  String get customersReportTitle;
+
+  /// No description provided for @customersReportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New, returning, most frequent, and those who stopped coming'**
+  String get customersReportHint;
+
+  /// No description provided for @materialsUsageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock and the materials used each day'**
+  String get materialsUsageHint;
+
+  /// No description provided for @cashShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash short'**
+  String get cashShort;
+
+  /// No description provided for @cashOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash over'**
+  String get cashOver;
+
+  /// No description provided for @discountsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Discounts'**
+  String get discountsSection;
+
+  /// No description provided for @drawersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawers'**
+  String get drawersSection;
+
+  /// No description provided for @drawersSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{closed} shifts closed, {counted} of them counted'**
+  String drawersSummary(int closed, int counted);
+
+  /// No description provided for @drawersAllMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Every drawer matched'**
+  String get drawersAllMatched;
+
+  /// No description provided for @notCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted'**
+  String get notCounted;
+
+  /// No description provided for @timesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times'**
+  String timesCount(int count);
+
+  /// No description provided for @largestSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest'**
+  String get largestSection;
+
+  /// No description provided for @noReason.
+  ///
+  /// In en, this message translates to:
+  /// **'No reason given'**
+  String get noReason;
+
+  /// No description provided for @noCarsInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No cars were checked in during this period'**
+  String get noCarsInPeriod;
+
+  /// No description provided for @opsCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cars checked in'**
+  String get opsCheckedIn;
+
+  /// No description provided for @opsDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed over'**
+  String get opsDelivered;
+
+  /// No description provided for @opsCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get opsCancelled;
+
+  /// No description provided for @opsDelayedShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Delayed'**
+  String get opsDelayedShare;
+
+  /// No description provided for @stageTimesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Average time in each stage'**
+  String get stageTimesSection;
+
+  /// No description provided for @stageWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the wash'**
+  String get stageWaiting;
+
+  /// No description provided for @stageWashing.
+  ///
+  /// In en, this message translates to:
+  /// **'Washing and check'**
+  String get stageWashing;
+
+  /// No description provided for @stagePickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready until picked up'**
+  String get stagePickup;
+
+  /// No description provided for @stageTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in to hand-over'**
+  String get stageTotal;
+
+  /// No description provided for @slowestStageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The longest stage, in red, is where the wash is held up.'**
+  String get slowestStageNote;
+
+  /// No description provided for @delayedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A car counts as delayed after {minutes} minutes in one stage, as set in the settings.'**
+  String delayedNote(int minutes);
+
+  /// No description provided for @custVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who came'**
+  String get custVisited;
+
+  /// No description provided for @custNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get custNew;
+
+  /// No description provided for @custReturning.
+  ///
+  /// In en, this message translates to:
+  /// **'Returning'**
+  String get custReturning;
+
+  /// No description provided for @custWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'Cars without a customer'**
+  String get custWithout;
+
+  /// No description provided for @topCustomersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Most frequent'**
+  String get topCustomersSection;
+
+  /// No description provided for @visitsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} visits'**
+  String visitsCount(int count);
+
+  /// No description provided for @lapsedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Not back for {days} days'**
+  String lapsedSection(int days);
+
+  /// No description provided for @lapsedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Send them the \"We miss you\" message from the WhatsApp button; its wording is in the message templates.'**
+  String get lapsedNote;
+
+  /// No description provided for @lastVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Last visit {date}'**
+  String lastVisit(String date);
+
+  /// No description provided for @noLapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Every customer has been back lately'**
+  String get noLapsed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -35,18 +35,7 @@ List<HomeGroup> sectionGroups(AppLocalizations l10n) => [
     icon: Icons.account_balance_outlined,
     title: l10n.groupFinance,
     sections: [
-      (
-        path: '/reports',
-        icon: Icons.bar_chart_outlined,
-        title: l10n.dailySalesTitle,
-        subtitle: l10n.dailySalesSubtitle,
-      ),
-      (
-        path: '/finance',
-        icon: Icons.query_stats_outlined,
-        title: l10n.financialReportsTitle,
-        subtitle: l10n.financialReportsSubtitle,
-      ),
+      (path: '/reports', icon: Icons.bar_chart_outlined, title: l10n.reportsTitle, subtitle: l10n.reportsSubtitle),
       (
         path: '/expenses',
         icon: Icons.account_balance_wallet_outlined,
@@ -101,7 +90,7 @@ List<HomeGroup> sectionGroups(AppLocalizations l10n) => [
 List<HomeSection> openable(List<HomeSection> sections, Me me) =>
     sections.where((section) => canOpen(section.path, me)).toList();
 
-/// The home screen's bottom buttons, at most four, from the daily sections the user may open: issuing
+/// The tab bar's daily sections, at most four besides home, from the daily sections the user may open: issuing
 /// materials takes the customers' place for those allowed to issue them (owner, managers, store keepers), since
 /// they do it many times a day while reception and cashiers find customers when checking a car in.
 List<HomeSection> quickActionsFor(List<HomeSection> openableDaily) {

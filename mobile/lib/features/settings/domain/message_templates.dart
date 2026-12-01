@@ -30,7 +30,13 @@ enum MessageTemplateKind {
     MessageToken.plate,
     MessageToken.carWash,
   ], 'شكراً لزيارتك {الاسم}، نتطلع لرؤيتك قريباً. {المغسلة}'),
-  greeting('greeting', [MessageToken.name, MessageToken.carWash], 'مرحباً {الاسم}');
+  greeting('greeting', [MessageToken.name, MessageToken.carWash], 'مرحباً {الاسم}'),
+
+  /// Sent from the customers report to those who have not come back for a while.
+  comeback('comeback', [
+    MessageToken.name,
+    MessageToken.carWash,
+  ], 'اشتقنا لك {الاسم}! سيارتك تستاهل لمعة جديدة، ننتظرك. {المغسلة}');
 
   const MessageTemplateKind(this.apiKey, this.tokens, this.defaultText);
 

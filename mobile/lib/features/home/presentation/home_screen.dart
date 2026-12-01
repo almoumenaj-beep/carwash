@@ -13,11 +13,10 @@ import '../../auth/domain/me.dart';
 import '../data/home_dashboard_repository.dart';
 import 'app_shell.dart';
 import 'home_dashboard_view.dart';
-import 'home_sections.dart';
 
 /// Landing screen after sign-in: the state of the car wash at a glance (cars in the wash, today's figures, what
-/// needs attention) with the daily sections as large buttons within thumb reach at the bottom. Every other
-/// section is in the side menu; account details and settings such as language live on the account screen.
+/// needs attention). The daily sections are on the shell's tab bar at the bottom, every other section in the
+/// side menu; account details and settings such as language live on the account screen.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -58,7 +57,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final l10n = AppLocalizations.of(context);
     final dashboard = ref.watch(homeDashboardProvider(_branchId));
-    final quickActions = quickActionsFor(openable(dailySections(l10n), me));
 
     return Scaffold(
       appBar: AppBar(
@@ -78,7 +76,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const ShellMenuButton(),
         ],
       ),
-      bottomNavigationBar: quickActions.isEmpty ? null : QuickActionsBar(sections: quickActions),
       body: RefreshIndicator(
         onRefresh: () =>
             Future.wait([ref.refresh(sessionProvider.future), ref.refresh(homeDashboardProvider(_branchId).future)]),

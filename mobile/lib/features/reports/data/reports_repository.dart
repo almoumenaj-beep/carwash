@@ -5,6 +5,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_request.dart';
 import '../domain/daily_sales.dart';
 import '../domain/financial_reports.dart';
+import '../domain/management_reports.dart';
 
 final reportsRepositoryProvider = Provider<ReportsRepository>((ref) => ReportsRepository(ref.watch(dioProvider)));
 
@@ -22,6 +23,18 @@ final profitAndLossProvider = FutureProvider.autoDispose.family<ProfitAndLoss, R
 
 final cashFlowProvider = FutureProvider.autoDispose.family<CashFlow, ReportPeriod>(
   (ref, period) => ref.watch(reportsRepositoryProvider).cashFlow(period),
+);
+
+final cashControlProvider = FutureProvider.autoDispose.family<CashControl, ReportPeriod>(
+  (ref, period) => ref.watch(reportsRepositoryProvider).cashControl(period),
+);
+
+final operationsReportProvider = FutureProvider.autoDispose.family<OperationsReport, ReportPeriod>(
+  (ref, period) => ref.watch(reportsRepositoryProvider).operations(period),
+);
+
+final customersReportProvider = FutureProvider.autoDispose.family<CustomersReport, ReportPeriod>(
+  (ref, period) => ref.watch(reportsRepositoryProvider).customers(period),
 );
 
 class ReportsRepository {
@@ -52,6 +65,27 @@ class ReportsRepository {
       () => _dio.get<Map<String, dynamic>>('/reports/cash-flow', queryParameters: _query(period)),
     );
     return CashFlow.fromJson(unwrapData(response));
+  }
+
+  Future<CashControl> cashControl(ReportPeriod period) async {
+    final response = await sendRequest(
+      () => _dio.get<Map<String, dynamic>>('/reports/cash-control', queryParameters: _query(period)),
+    );
+    return CashControl.fromJson(unwrapData(response));
+  }
+
+  Future<OperationsReport> operations(ReportPeriod period) async {
+    final response = await sendRequest(
+      () => _dio.get<Map<String, dynamic>>('/reports/operations', queryParameters: _query(period)),
+    );
+    return OperationsReport.fromJson(unwrapData(response));
+  }
+
+  Future<CustomersReport> customers(ReportPeriod period) async {
+    final response = await sendRequest(
+      () => _dio.get<Map<String, dynamic>>('/reports/customers', queryParameters: _query(period)),
+    );
+    return CustomersReport.fromJson(unwrapData(response));
   }
 
   Map<String, dynamic> _query(ReportPeriod period) => {

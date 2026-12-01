@@ -128,6 +128,7 @@ class _TemplatesFormState extends ConsumerState<_TemplatesForm> {
               MessageTemplateKind.reminder => l10n.messageTemplateReminder,
               MessageTemplateKind.thanks => l10n.messageTemplateThanks,
               MessageTemplateKind.greeting => l10n.messageTemplateGreeting,
+              MessageTemplateKind.comeback => l10n.messageTemplateComeback,
             }, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             TextField(
