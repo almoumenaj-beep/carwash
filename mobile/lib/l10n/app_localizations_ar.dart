@@ -345,6 +345,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addBay => 'إضافة رصيف';
 
   @override
+  String get editBay => 'تعديل الرصيف';
+
+  @override
+  String get bayWork => 'شنو يستقبل هذا الرصيف';
+
+  @override
+  String get bayWorkHint => 'لا تختر شيئاً إذا كان الرصيف يستقبل كل الأعمال.';
+
+  @override
+  String get bayAllWork => 'كل الأعمال';
+
+  @override
+  String moveToBayFor(String category) {
+    return 'انقل إلى رصيف $category';
+  }
+
+  @override
   String get bayName => 'اسم الرصيف';
 
   @override
@@ -2202,7 +2219,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get queueDelayHint =>
-      'إذا بقيت السيارة في مرحلة واحدة (انتظار أو غسيل أو جاهزة) أكثر من هذا الوقت تظهر متأخرة في الطابور والرئيسية.';
+      'إذا بقيت السيارة في مرحلة واحدة (انتظار أو غسيل أو جاهزة) أكثر من هذا الوقت تظهر متأخرة في الطابور والرئيسية. وأثناء التشغيل تُعطى مدة خدماتها إذا كانت أطول.';
 
   @override
   String get queueDelayInvalid => 'اكتب عدد الدقائق من 5 إلى 240';
@@ -2225,9 +2242,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String dashboardDelayedHint(int minutes) {
-    return 'تجاوزت $minutes دقيقة في مرحلتها · اضغط لفتح الطابور';
-  }
+  String get dashboardDelayedHint => 'تجاوزت وقتها في المرحلة · اضغط لفتح الطابور';
 
   @override
   String get dashboardNoneDelayed => 'لا توجد سيارات متأخرة';
@@ -2397,7 +2412,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String delayedNote(int minutes) {
-    return 'السيارة تُعدّ متأخرة إذا بقيت أكثر من $minutes دقيقة في مرحلة واحدة، حسب الإعدادات.';
+    return 'السيارة تُعدّ متأخرة إذا بقيت أكثر من $minutes دقيقة في مرحلة واحدة، حسب الإعدادات. وأثناء التشغيل تُعطى مدة خدماتها إذا كانت أطول.';
   }
 
   @override

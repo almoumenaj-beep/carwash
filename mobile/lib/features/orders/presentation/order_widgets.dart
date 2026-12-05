@@ -9,6 +9,8 @@ import '../../../core/whatsapp/open_whatsapp.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../settings/domain/message_templates.dart';
 import '../../auth/application/session_controller.dart';
+import '../../branches/domain/branch.dart';
+import '../../catalog/data/catalog_repository.dart';
 import '../data/orders_repository.dart';
 import '../domain/order.dart';
 
@@ -60,6 +62,45 @@ class StatusChip extends StatelessWidget {
         style: Theme.of(context).textTheme.labelMedium?.copyWith(color: foreground),
       ),
     );
+  }
+}
+
+/// Moves a car being washed on to the bay for the rest of its work, asking which when there are several.
+/// Returns the updated order, or null when the user backed out or the server refused (e.g. the bay is busy).
+Future<Order?> moveToNextBay(BuildContext context, WidgetRef ref, Order order) async {
+  final bays = order.nextBay!.bays;
+  final bay = bays.length == 1
+      ? bays.single
+      : await showModalBottomSheet<NamedRef>(
+          context: context,
+          showDragHandle: true,
+          builder: (context) => SafeArea(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                for (final option in bays)
+                  ListTile(
+                    leading: const Icon(Icons.garage_outlined),
+                    title: Text(option.name),
+                    onTap: () => Navigator.of(context).pop(option),
+                  ),
+              ],
+            ),
+          ),
+        );
+  if (bay == null) {
+    return null;
+  }
+
+  try {
+    return await ref.read(ordersRepositoryProvider).moveToBay(order.id, bay.id);
+  } catch (error, stackTrace) {
+    final problem = ApiProblem.from(error, stackTrace);
+    if (context.mounted) {
+      final message = problem.errors.values.firstOrNull?.first ?? problemMessage(context, problem);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
+    return null;
   }
 }
 
@@ -215,17 +256,33 @@ class _CancelReasonDialogState extends State<_CancelReasonDialog> {
   }
 }
 
-/// Chooses the bay a car is washed in; hidden when the branch has no bays.
+/// Chooses the bay a car is washed in, among those that take its work; hidden when the branch has no bays.
 class BayPicker extends ConsumerWidget {
-  const BayPicker({super.key, required this.branchId, required this.value, required this.onChanged});
+  const BayPicker({
+    super.key,
+    required this.branchId,
+    required this.serviceIds,
+    required this.value,
+    required this.onChanged,
+  });
 
   final String branchId;
+
+  /// The services chosen for the car.
+  final Iterable<String> serviceIds;
   final String? value;
   final ValueChanged<String?> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bays = ref.watch(branchBaysProvider(branchId)).value ?? const [];
+    final catalog = {for (final service in ref.watch(servicesProvider).value ?? const []) service.id: service};
+    final work = [
+      for (final id in serviceIds)
+        if (catalog[id] case final service?)
+          for (final part in service.isPackage ? service.packageItemIds.map((item) => catalog[item]) : [service])
+            if (part != null && !part.isAddon) part.categoryId as String?,
+    ];
+    final bays = baysFor(ref.watch(branchBaysProvider(branchId)).value ?? const [], work);
     if (bays.isEmpty) {
       return const SizedBox.shrink();
     }

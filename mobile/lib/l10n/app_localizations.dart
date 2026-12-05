@@ -674,6 +674,36 @@ abstract class AppLocalizations {
   /// **'Add bay'**
   String get addBay;
 
+  /// No description provided for @editBay.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit bay'**
+  String get editBay;
+
+  /// No description provided for @bayWork.
+  ///
+  /// In en, this message translates to:
+  /// **'What this bay takes'**
+  String get bayWork;
+
+  /// No description provided for @bayWorkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose none for a bay that takes every kind of work.'**
+  String get bayWorkHint;
+
+  /// No description provided for @bayAllWork.
+  ///
+  /// In en, this message translates to:
+  /// **'All work'**
+  String get bayAllWork;
+
+  /// No description provided for @moveToBayFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {category} bay'**
+  String moveToBayFor(String category);
+
   /// No description provided for @bayName.
   ///
   /// In en, this message translates to:
@@ -4025,7 +4055,7 @@ abstract class AppLocalizations {
   /// No description provided for @queueDelayHint.
   ///
   /// In en, this message translates to:
-  /// **'A car that stays longer than this in one stage (waiting, washing or ready) shows as delayed on the queue and the home screen.'**
+  /// **'A car that stays in one stage (waiting, washing or ready) longer than this shows as delayed on the queue and home. While being washed it gets the time its services take when that is longer.'**
   String get queueDelayHint;
 
   /// No description provided for @queueDelayInvalid.
@@ -4067,8 +4097,8 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardDelayedHint.
   ///
   /// In en, this message translates to:
-  /// **'Over {minutes} min in their stage · open the queue'**
-  String dashboardDelayedHint(int minutes);
+  /// **'Past their time in the stage · tap to open the queue'**
+  String get dashboardDelayedHint;
 
   /// No description provided for @dashboardNoneDelayed.
   ///
@@ -4373,7 +4403,7 @@ abstract class AppLocalizations {
   /// No description provided for @delayedNote.
   ///
   /// In en, this message translates to:
-  /// **'A car counts as delayed after {minutes} minutes in one stage, as set in the settings.'**
+  /// **'A car counts as delayed after more than {minutes} minutes in one stage, as set in settings. While being washed it gets the time its services take when that is longer.'**
   String delayedNote(int minutes);
 
   /// No description provided for @custVisited.

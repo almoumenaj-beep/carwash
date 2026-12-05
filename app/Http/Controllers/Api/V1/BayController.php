@@ -23,7 +23,7 @@ class BayController extends Controller
     {
         Gate::authorize('view', $branch);
 
-        return BayResource::collection($branch->bays()->orderBy('sort_order')->orderBy('name')->get());
+        return BayResource::collection($branch->bays()->with('serviceCategories')->orderBy('sort_order')->orderBy('name')->get());
     }
 
     public function store(StoreBayRequest $request, Branch $branch, SaveBay $saveBay): JsonResponse

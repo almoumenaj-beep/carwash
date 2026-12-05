@@ -60,6 +60,20 @@ class DashboardTest extends TestCase
 
     }
 
+    public function test_a_car_being_worked_on_is_not_late_before_its_services_time_is_up(): void
+    {
+        $this->wash->update(['duration_minutes' => 120]);
+        $car = $this->checkIn()->json('data.id');
+        $this->moveTo($car, 'in_progress', $this->washer)->assertOk();
+
+        $this->at('11:59');
+        Sanctum::actingAs($this->owner);
+        $this->getJson('/api/v1/dashboard')->assertJsonPath('data.operations.delayed', 0);
+
+        $this->at('12:00');
+        $this->getJson('/api/v1/dashboard')->assertJsonPath('data.operations.delayed', 1);
+    }
+
     public function test_the_average_wait_is_empty_until_a_wash_starts(): void
     {
         $this->checkIn()->assertCreated();

@@ -113,6 +113,14 @@ class OrdersRepository {
     return Order.fromJson(unwrapData(response));
   }
 
+  /// Moves a car being washed to another bay for the rest of its work.
+  Future<Order> moveToBay(String id, String bayId) async {
+    final response = await sendRequest(
+      () => _dio.post<Map<String, dynamic>>('/orders/$id/bay', data: {'bay_id': bayId}),
+    );
+    return Order.fromJson(unwrapData(response));
+  }
+
   /// Gives back a whole invoice, with the reason.
   Future<void> refund(String invoiceId, String reason) async {
     await sendRequest(() => _dio.post<Map<String, dynamic>>('/invoices/$invoiceId/refund', data: {'reason': reason}));

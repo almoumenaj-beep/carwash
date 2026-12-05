@@ -146,6 +146,18 @@
   "closesAt": "Closes",
   "baysSection": "Bays",
   "addBay": "Add bay",
+  "editBay": "Edit bay",
+  "bayWork": "What this bay takes",
+  "bayWorkHint": "Choose none for a bay that takes every kind of work.",
+  "bayAllWork": "All work",
+  "moveToBayFor": "Move to {category} bay",
+  "@moveToBayFor": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
   "bayName": "Bay name",
   "noBays": "No bays yet. Add the wash bays or stations of this branch.",
   "bayOutOfService": "Out of service",
@@ -1194,7 +1206,7 @@
   "deleteOfferTitle": "Delete the offer?",
   "deleteOfferConfirm": "It disappears from the customer page right away.",
   "queueDelayField": "When a car counts as delayed (minutes)",
-  "queueDelayHint": "A car that stays longer than this in one stage (waiting, washing or ready) shows as delayed on the queue and the home screen.",
+  "queueDelayHint": "A car that stays in one stage (waiting, washing or ready) longer than this shows as delayed on the queue and home. While being washed it gets the time its services take when that is longer.",
   "queueDelayInvalid": "Enter 5 to 240 minutes",
   "dashboardSubtitle": "Here is your car wash today",
   "dashboardOperationsTitle": "Right now",
@@ -1208,14 +1220,7 @@
       }
     }
   },
-  "dashboardDelayedHint": "Over {minutes} min in their stage · open the queue",
-  "@dashboardDelayedHint": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
+  "dashboardDelayedHint": "Past their time in the stage · tap to open the queue",
   "dashboardNoneDelayed": "No car is delayed",
   "dashboardSalesToday": "Sales today",
   "dashboardVsLastWeek": "{change}% on last {weekday}",
@@ -1328,7 +1333,7 @@
   "stagePickup": "Ready until picked up",
   "stageTotal": "Check-in to hand-over",
   "slowestStageNote": "The longest stage, in red, is where the wash is held up.",
-  "delayedNote": "A car counts as delayed after {minutes} minutes in one stage, as set in the settings.",
+  "delayedNote": "A car counts as delayed after more than {minutes} minutes in one stage, as set in settings. While being washed it gets the time its services take when that is longer.",
   "@delayedNote": {
     "placeholders": {
       "minutes": {

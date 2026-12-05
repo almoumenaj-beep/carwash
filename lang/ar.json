@@ -35,6 +35,8 @@
     "Choose an active bay of this branch.": "اختر رصيفاً يعمل في هذا الفرع.",
     "Assign only active staff of this branch.": "اختر موظفين نشطين في هذا الفرع فقط.",
     "This bay is busy with another car.": "هذا الرصيف مشغول بسيارة أخرى.",
+    "This bay does not take these services.": "هذا الرصيف لا يستقبل هذه الخدمات.",
+    "The car cannot be moved to this bay.": "لا يمكن نقل السيارة إلى هذا الرصيف.",
     "Services can only be changed before the car is ready.": "يمكن تغيير الخدمات فقط قبل أن تصبح السيارة جاهزة.",
     "An order cannot move from :from to :to.": "لا يمكن نقل الطلب من «:from» إلى «:to».",
     "Enter a valid phone number.": "أدخل رقم جوال صحيحاً.",

@@ -45,6 +45,14 @@ class OrderPolicy
     }
 
     /**
+     * Moving a car being worked on to the bay for the rest of its work.
+     */
+    public function moveBay(User $user, Order $order): bool
+    {
+        return $user->can(Permission::OrdersUpdateStatus->value) && $user->canAccessBranch($order->branch);
+    }
+
+    /**
      * Moving the car along the queue; cancelling needs its own permission.
      */
     public function changeStatus(User $user, Order $order, OrderStatus $next): bool

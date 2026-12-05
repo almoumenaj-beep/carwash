@@ -45,9 +45,12 @@ class BranchesRepository {
     await sendRequest(() => _dio.delete<void>('/branches/$id'));
   }
 
-  Future<Bay> addBay(String branchId, String name) async {
+  Future<Bay> addBay(String branchId, String name, List<String> categoryIds) async {
     final response = await sendRequest(
-      () => _dio.post<Map<String, dynamic>>('/branches/$branchId/bays', data: {'name': name}),
+      () => _dio.post<Map<String, dynamic>>(
+        '/branches/$branchId/bays',
+        data: {'name': name, 'service_category_ids': categoryIds},
+      ),
     );
     return Bay.fromJson(unwrapData(response));
   }

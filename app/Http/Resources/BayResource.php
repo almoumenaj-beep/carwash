@@ -24,6 +24,7 @@ class BayResource extends JsonResource
             'name' => $this->name,
             'sort_order' => $this->sort_order,
             'is_active' => $this->is_active,
+            'service_category_ids' => $this->serviceCategories->pluck('id')->values(),
         ];
     }
 }

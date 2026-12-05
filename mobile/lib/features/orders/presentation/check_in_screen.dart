@@ -387,7 +387,12 @@ class _CheckInFormState extends ConsumerState<_CheckInForm> {
                         ]
                       : const [],
                   chosen: _serviceIds.contains(service.id),
-                  onChanged: (on) => setState(() => on ? _serviceIds.add(service.id) : _serviceIds.remove(service.id)),
+                  onChanged: (on) => setState(() {
+                    on ? _serviceIds.add(service.id) : _serviceIds.remove(service.id);
+                    // The bays and free times depend on the services.
+                    _bayId = null;
+                    _startsAt = null;
+                  }),
                 ),
               const SizedBox(height: 8),
             ],
@@ -396,6 +401,7 @@ class _CheckInFormState extends ConsumerState<_CheckInForm> {
               branchId: widget.branchId,
               day: _day,
               minutes: minutes,
+              serviceIds: _serviceIds,
               appointmentId: appointment?.id,
               selected: _startsAt,
               onDayChanged: (day) => setState(() {
@@ -405,7 +411,14 @@ class _CheckInFormState extends ConsumerState<_CheckInForm> {
               onPicked: (startsAt) => setState(() => _startsAt = startsAt),
             )
           else ...[
-            BayPicker(branchId: widget.branchId, value: _bayId, onChanged: (id) => setState(() => _bayId = id)),
+            BayPicker(
+              // Rebuilt when the services change, so a bay that no longer takes them is dropped from the field.
+              key: ValueKey(_serviceIds.join(',')),
+              branchId: widget.branchId,
+              serviceIds: _serviceIds,
+              value: _bayId,
+              onChanged: (id) => setState(() => _bayId = id),
+            ),
             const SizedBox(height: 16),
             WasherPicker(
               branchId: widget.branchId,

@@ -49,6 +49,7 @@ class CheckInVehicle
         $size = $sizeId === null ? null : VehicleSize::query()->find($sizeId);
         $priced = $this->pricing->price($branch, $size, $data['items']);
         $bay = $this->assignments->bay($branch, $data['bay_id'] ?? null);
+        $this->assignments->ensureBayTakes($branch, $bay, $data['items']);
         $staffIds = $this->assignments->staff($branch, $data['staff_ids'] ?? []);
 
         return DB::transaction(function () use ($actor, $data, $branch, $vehicle, $size, $priced, $bay, $staffIds): Order {

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Models;
 
+use App\Domain\Catalog\Models\ServiceCategory;
 use App\Domain\Platform\Tenancy\BelongsToTenant;
 use Database\Factories\BayFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * A wash bay or station in a branch. Deactivated rather than deleted, since work orders will refer to it.
@@ -50,5 +52,15 @@ class Bay extends Model
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
+    }
+
+    /**
+     * The kinds of work the bay takes; none means every kind.
+     *
+     * @return BelongsToMany<ServiceCategory, $this>
+     */
+    public function serviceCategories(): BelongsToMany
+    {
+        return $this->belongsToMany(ServiceCategory::class);
     }
 }

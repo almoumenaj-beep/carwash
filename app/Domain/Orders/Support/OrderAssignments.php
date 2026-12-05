@@ -6,6 +6,8 @@ use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Platform\Models\Bay;
 use App\Domain\Platform\Models\Branch;
+use App\Domain\Platform\Support\BayRouting;
+use App\Domain\Platform\Support\BayWork;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
 
@@ -15,6 +17,8 @@ use Illuminate\Validation\ValidationException;
  */
 class OrderAssignments
 {
+    public function __construct(private BayWork $work) {}
+
     /**
      * @throws ValidationException
      */
@@ -26,6 +30,26 @@ class OrderAssignments
 
         return Bay::query()->where('branch_id', $branch->id)->where('is_active', true)->find($bayId)
             ?? throw ValidationException::withMessages(['bay_id' => __('Choose an active bay of this branch.')]);
+    }
+
+    /**
+     * The bay must take at least part of the work on the car.
+     *
+     * @param  list<array{service_id: string, quantity?: int}>  $items
+     *
+     * @throws ValidationException
+     */
+    public function ensureBayTakes(Branch $branch, ?Bay $bay, array $items): void
+    {
+        if ($bay === null) {
+            return;
+        }
+
+        $categories = array_column($this->work->segments($items), 'category_id');
+
+        if (! BayRouting::for($branch)->accepts($bay->load('serviceCategories'), $categories)) {
+            throw ValidationException::withMessages(['bay_id' => __('This bay does not take these services.')]);
+        }
     }
 
     /**

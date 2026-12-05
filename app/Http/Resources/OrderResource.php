@@ -7,6 +7,8 @@ use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\OrderQualityCheck;
 use App\Domain\Orders\Models\OrderStatusChange;
+use App\Domain\Orders\Support\OrderBayMove;
+use App\Domain\Platform\Models\Bay;
 use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\Payment;
 use App\Models\User;
@@ -17,7 +19,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * A work order for the queue and its detail screen. Amounts are in minor units (BHD: fils).
  * A package in `items` lists the services it includes in `components` (unpriced; inspected one by one).
  * `allowed_next` lists the statuses the order may move to, for the action buttons; `delivered`
- * only appears once the order is paid (`invoice`).
+ * only appears once the order is paid (`invoice`). `next_bay` is set while a car being worked on has work its
+ * bay does not take: the kind of work and the bays it can move to.
  *
  * @mixin Order
  */
@@ -30,6 +33,8 @@ class OrderResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $nextBay = app(OrderBayMove::class)->next($this->resource);
+
         return [
             'id' => $this->id,
             'number' => $this->number,
@@ -74,6 +79,10 @@ class OrderResource extends JsonResource
             'plate_number' => $this->plate_number,
             'vehicle_size_id' => $this->vehicle_size_id,
             'bay' => $this->bay === null ? null : ['id' => $this->bay->id, 'name' => $this->bay->name],
+            'next_bay' => $nextBay === null ? null : [
+                'category_name' => $nextBay['category_name'],
+                'bays' => $nextBay['bays']->map(fn (Bay $bay) => ['id' => $bay->id, 'name' => $bay->name])->values(),
+            ],
             'staff' => $this->staff->map(fn (User $user) => ['id' => $user->id, 'name' => $user->name])->values(),
             'items' => $this->items->whereNull('parent_id')->map(fn (OrderItem $item) => [
                 'id' => $item->id,

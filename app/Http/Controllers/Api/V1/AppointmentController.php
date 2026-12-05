@@ -67,21 +67,28 @@ class AppointmentController extends Controller
     }
 
     /**
-     * The times on a day when a visit of `minutes` can still be booked; `appointment_id` leaves that
-     * booking's own place free while it is moved.
+     * The times on a day when a visit can still be booked: for its `service_ids`, which decide the bays
+     * it needs, or else for `minutes` on any bay. `appointment_id` leaves that booking's own place free
+     * while it is moved.
      */
     public function slots(Request $request, AppointmentSchedule $schedule): JsonResponse
     {
         $request->validate([
             'branch_id' => ['required', 'uuid'],
             'date' => ['required', 'date_format:Y-m-d'],
-            'minutes' => ['required', 'integer', 'between:1,720'],
+            'minutes' => ['required_without:service_ids', 'integer', 'between:1,720'],
+            'service_ids' => ['sometimes', 'array', 'max:50'],
+            'service_ids.*' => ['uuid'],
             'appointment_id' => ['sometimes', 'nullable', 'uuid'],
         ]);
         $branch = $this->viewableBranch($request);
 
+        $segments = $request->filled('service_ids')
+            ? $schedule->visit(array_map(fn (string $id) => ['service_id' => $id], $request->input('service_ids')))
+            : [['category_id' => null, 'minutes' => max((int) $request->input('minutes'), AppointmentSchedule::MINIMUM_MINUTES)]];
+
         return response()->json([
-            'data' => $schedule->slots($branch, $this->day($request), max((int) $request->input('minutes'), BookAppointment::MINIMUM_MINUTES), $request->input('appointment_id')),
+            'data' => $schedule->slots($branch, $this->day($request), $segments, $request->input('appointment_id')),
             'meta' => ['capacity' => $schedule->capacity($branch)],
         ]);
     }

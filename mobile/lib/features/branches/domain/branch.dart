@@ -64,17 +64,37 @@ class Branch {
 
 /// A wash bay or station in a branch.
 class Bay {
-  const Bay({required this.id, required this.name, required this.sortOrder, required this.isActive});
+  const Bay({
+    required this.id,
+    required this.name,
+    required this.sortOrder,
+    required this.isActive,
+    this.categoryIds = const [],
+  });
 
   factory Bay.fromJson(Map<String, dynamic> json) => Bay(
     id: json['id'] as String,
     name: json['name'] as String,
     sortOrder: json['sort_order'] as int,
     isActive: json['is_active'] as bool,
+    categoryIds: [for (final id in (json['service_category_ids'] as List?) ?? const []) id as String],
   );
 
   final String id;
   final String name;
   final int sortOrder;
   final bool isActive;
+
+  /// The service categories the bay takes; empty means every kind of work.
+  final List<String> categoryIds;
+}
+
+/// The bays that can do any of [work], the service categories of a car's services (null for a service without
+/// one). A category no bay is set up for fits every bay, as on the server; so does a car with no work chosen yet.
+List<Bay> baysFor(List<Bay> bays, Iterable<String?> work) {
+  if (work.isEmpty || work.any((category) => !bays.any((bay) => bay.categoryIds.contains(category)))) {
+    return bays;
+  }
+
+  return bays.where((bay) => bay.categoryIds.isEmpty || work.any(bay.categoryIds.contains)).toList();
 }

@@ -38,7 +38,7 @@ Color _statusColor(OrderStatus status) => switch (status) {
   OrderStatus.cancelled => _delayed,
 };
 
-/// The elapsed time is green for the first half of the owner's delay limit, orange for the second half, then red.
+/// The elapsed time is green for the first half of the car's delay limit, orange for the second half, then red.
 Color _elapsedColor(int minutes, int delayMinutes) {
   if (minutes >= delayMinutes) return _delayed;
   if (minutes * 2 >= delayMinutes) return _washing;
@@ -458,6 +458,17 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
     }
   }
 
+  Future<void> _moveBay() async {
+    setState(() => _moving = true);
+    final moved = await moveToNextBay(context, ref, widget.order);
+    if (mounted) {
+      setState(() => _moving = false);
+    }
+    if (moved != null) {
+      widget.onChanged();
+    }
+  }
+
   Future<void> _openDetails() async {
     await context.push('/queue/${widget.order.id}');
     widget.onChanged();
@@ -470,7 +481,9 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
     final order = widget.order;
     final customer = order.customer;
     final minutes = minutesSince(order.stageStartedAt);
-    final delayMinutes = ref.watch(settingsProvider).value?.queueDelayMinutes ?? AppSettings.defaultQueueDelayMinutes;
+    final delayMinutes = order.delayLimit(
+      ref.watch(settingsProvider).value?.queueDelayMinutes ?? AppSettings.defaultQueueDelayMinutes,
+    );
     final isDelayed = !widget.showStatus && minutes >= delayMinutes;
     final canPay = ref.watch(sessionProvider).value?.can(Permissions.posCheckout) ?? false;
 
@@ -478,7 +491,12 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
     IconData? primaryIcon;
     VoidCallback? primaryAction;
     if (!widget.showStatus) {
-      if (order.status == OrderStatus.ready && !order.isPaid && canPay) {
+      if (order.nextBay case final nextBay? when canMoveTo(ref, OrderStatus.inProgress)) {
+        // The rest of the work comes first; finishing the car stays available on its own page.
+        primaryLabel = l10n.moveToBayFor(nextBay.categoryName);
+        primaryIcon = Icons.swap_horiz;
+        primaryAction = _moving ? null : _moveBay;
+      } else if (order.status == OrderStatus.ready && !order.isPaid && canPay) {
         primaryLabel = l10n.payAndDeliver;
         primaryIcon = Icons.payments_outlined;
         primaryAction = () async {

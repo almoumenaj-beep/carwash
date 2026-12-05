@@ -216,8 +216,7 @@ class _DelayedRow extends StatelessWidget {
                         isDelayed ? l10n.dashboardDelayed(operations.delayed) : l10n.dashboardNoneDelayed,
                         style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                      if (isDelayed)
-                        Text(l10n.dashboardDelayedHint(operations.delayMinutes), style: theme.textTheme.bodySmall),
+                      if (isDelayed) Text(l10n.dashboardDelayedHint, style: theme.textTheme.bodySmall),
                     ],
                   ),
                 ),

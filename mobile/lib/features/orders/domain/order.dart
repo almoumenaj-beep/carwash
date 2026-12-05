@@ -202,6 +202,19 @@ class StatusChange {
   final DateTime at;
 }
 
+/// The rest of a car's work that needs another bay: its kind and the bays that do it.
+class NextBay {
+  const NextBay({required this.categoryName, required this.bays});
+
+  factory NextBay.fromJson(Map<String, dynamic> json) => NextBay(
+    categoryName: json['category_name'] as String,
+    bays: [for (final bay in json['bays'] as List) NamedRef.fromJson(bay as Map<String, dynamic>)],
+  );
+
+  final String categoryName;
+  final List<NamedRef> bays;
+}
+
 /// A car checked in for washing. Amounts are in minor units (BHD: fils).
 class Order {
   const Order({
@@ -215,6 +228,7 @@ class Order {
     this.vehicleId,
     this.refunds = const [],
     required this.bay,
+    this.nextBay,
     required this.staff,
     required this.items,
     required this.subtotal,
@@ -247,6 +261,7 @@ class Order {
           OrderRefund.fromJson(refund as Map<String, dynamic>),
       ],
       bay: json['bay'] == null ? null : NamedRef.fromJson(json['bay'] as Map<String, dynamic>),
+      nextBay: json['next_bay'] == null ? null : NextBay.fromJson(json['next_bay'] as Map<String, dynamic>),
       staff: [for (final member in json['staff'] as List) NamedRef.fromJson(member as Map<String, dynamic>)],
       items: [for (final item in json['items'] as List) OrderItem.fromJson(item as Map<String, dynamic>)],
       subtotal: json['subtotal'] as int,
@@ -285,6 +300,9 @@ class Order {
   final String? vehicleId;
   final List<OrderRefund> refunds;
   final NamedRef? bay;
+
+  /// Set while the car being washed has work its bay does not take.
+  final NextBay? nextBay;
   final List<NamedRef> staff;
   final List<OrderItem> items;
   final int subtotal;
@@ -317,6 +335,11 @@ class Order {
     OrderStatus.inProgress => startedAt ?? createdAt,
     _ => readyAt ?? createdAt,
   };
+
+  /// How long the car may stay in its current stage before it counts as delayed: the owner's limit, or while
+  /// being washed the time its services take when that is longer. As on the server.
+  int delayLimit(int delayMinutes) =>
+      status == OrderStatus.inProgress && estimatedMinutes > delayMinutes ? estimatedMinutes : delayMinutes;
 
   /// "Exterior wash + Air freshener".
   String get servicesSummary => items.map((item) => item.name).join(' + ');

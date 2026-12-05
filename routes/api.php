@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\V1\MePasswordController;
 use App\Http\Controllers\Api\V1\MePinController;
 use App\Http\Controllers\Api\V1\MeProfileController;
 use App\Http\Controllers\Api\V1\OfferController;
+use App\Http\Controllers\Api\V1\OrderBayController;
 use App\Http\Controllers\Api\V1\OrderCheckoutController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OrderStatusController;
@@ -82,6 +83,7 @@ Route::prefix('v1')->name('v1.')->group(function () {
 
         Route::apiResource('orders', OrderController::class)->only(['index', 'store', 'show', 'update']);
         Route::post('orders/{order}/status', [OrderStatusController::class, 'store'])->name('orders.status.store');
+        Route::post('orders/{order}/bay', [OrderBayController::class, 'store'])->name('orders.bay.store');
         Route::post('orders/{order}/checkout', [OrderCheckoutController::class, 'store'])->name('orders.checkout.store');
 
         Route::get('dashboard', DashboardController::class)->name('dashboard');

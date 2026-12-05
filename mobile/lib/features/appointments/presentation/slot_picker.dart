@@ -6,13 +6,14 @@ import '../../../l10n/app_localizations.dart';
 import '../../expenses/domain/expense.dart';
 import '../data/appointments_repository.dart';
 
-/// The day of a booking and its start time, from the times a visit of [minutes] still fits at the branch.
+/// The day of a booking and its start time, from the times a visit for [serviceIds] still fits at the branch.
 class SlotPicker extends ConsumerWidget {
   const SlotPicker({
     super.key,
     required this.branchId,
     required this.day,
     required this.minutes,
+    required this.serviceIds,
     required this.appointmentId,
     required this.selected,
     required this.onDayChanged,
@@ -24,6 +25,9 @@ class SlotPicker extends ConsumerWidget {
 
   /// How long the chosen services take; nothing is offered before a service is chosen.
   final int minutes;
+
+  /// The chosen services, which decide the bays the visit needs.
+  final Iterable<String> serviceIds;
 
   /// The booking being changed, whose own place stays free.
   final String? appointmentId;
@@ -38,7 +42,12 @@ class SlotPicker extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final today = DateUtils.dateOnly(DateTime.now());
-    final query = (branchId: branchId, date: apiDate(day), minutes: minutes, appointmentId: appointmentId);
+    final query = (
+      branchId: branchId,
+      date: apiDate(day),
+      serviceIds: (serviceIds.toList()..sort()).join(','),
+      appointmentId: appointmentId,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

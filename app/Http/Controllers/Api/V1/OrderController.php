@@ -7,6 +7,7 @@ use App\Domain\Orders\Actions\CheckInVehicle;
 use App\Domain\Orders\Actions\UpdateOrder;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
+use App\Domain\Orders\Support\OrderBayMove;
 use App\Domain\Platform\Models\Branch;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
@@ -29,7 +30,7 @@ class OrderController extends Controller
      *
      * @var list<string>
      */
-    public const RELATIONS = ['branch', 'customer', 'bay', 'staff', 'items', 'creator', 'invoice.branch', 'invoice.payments', 'refundedInvoices.branch', 'refundedInvoices.refund'];
+    public const RELATIONS = ['branch', 'customer', 'bay', 'staff', 'items', 'creator', 'invoice.branch', 'invoice.payments', 'refundedInvoices.branch', 'refundedInvoices.refund', ...OrderBayMove::RELATIONS];
 
     /**
      * A branch's queue: `scope=active` (default) is every car still in the wash, oldest first;

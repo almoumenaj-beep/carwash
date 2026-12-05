@@ -185,6 +185,22 @@ class _OrderViewState extends ConsumerState<_OrderView> {
                     title: Text(l10n.bayField),
                     trailing: Text(order.bay?.name ?? l10n.noBayYet),
                   ),
+                  if (order.nextBay case final next? when canMoveTo(ref, OrderStatus.inProgress))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.tonalIcon(
+                          icon: const Icon(Icons.swap_horiz),
+                          label: Text(l10n.moveToBayFor(next.categoryName)),
+                          onPressed: () async {
+                            if (await moveToNextBay(context, ref, order) != null) {
+                              ref.invalidate(orderProvider(order.id));
+                            }
+                          },
+                        ),
+                      ),
+                    ),
                   ListTile(
                     leading: const Icon(Icons.groups_outlined),
                     title: Text(l10n.washersSection),
@@ -409,7 +425,12 @@ class _AssignmentSheetState extends ConsumerState<_AssignmentSheet> {
           children: [
             Text(l10n.assignmentTitle, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 16),
-            BayPicker(branchId: widget.order.branchId, value: _bayId, onChanged: (id) => setState(() => _bayId = id)),
+            BayPicker(
+              branchId: widget.order.branchId,
+              serviceIds: widget.order.items.map((item) => item.serviceId),
+              value: _bayId,
+              onChanged: (id) => setState(() => _bayId = id),
+            ),
             const SizedBox(height: 16),
             WasherPicker(
               branchId: widget.order.branchId,

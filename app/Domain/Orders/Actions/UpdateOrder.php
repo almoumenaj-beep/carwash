@@ -44,6 +44,11 @@ class UpdateOrder
 
         if (array_key_exists('bay_id', $data)) {
             $bay = $this->assignments->bay($order->branch, $data['bay_id']);
+            // Only a newly chosen bay is checked, so editing a car that already moved along never trips on it.
+            if ($bay !== null && $bay->id !== $order->bay_id) {
+                $items = $data['items'] ?? $order->items()->whereNull('parent_id')->get(['service_id', 'quantity'])->toArray();
+                $this->assignments->ensureBayTakes($order->branch, $bay, $items);
+            }
             if ($order->status->occupiesBay()) {
                 $this->assignments->ensureBayIsFree($order, $bay?->id);
             }

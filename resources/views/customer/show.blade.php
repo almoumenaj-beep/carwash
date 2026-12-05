@@ -14,7 +14,7 @@
         'size' => $ar ? 'حجم السيارة' : 'Vehicle size',
         'anySize' => $ar ? 'غير محدد' : 'Not sure',
         'service' => $ar ? 'الخدمة' : 'Service',
-        'anyService' => $ar ? 'أحددها في المغسلة' : 'Decide at the car wash',
+        'pickService' => $ar ? 'اختر الخدمة' : 'Choose a service',
         'plate' => $ar ? 'رقم اللوحة (اختياري)' : 'Plate number (optional)',
         'date' => $ar ? 'التاريخ' : 'Date',
         'time' => $ar ? 'الوقت' : 'Time',
@@ -299,8 +299,8 @@
                     </select>
                 </label>
                 <label>{{ $t['service'] }}
-                    <select name="service_id">
-                        <option value="">{{ $t['anyService'] }}</option>
+                    <select name="service_id" id="service" required>
+                        <option value="">{{ $t['pickService'] }}</option>
                         @foreach($services as $group)
                             @foreach($group['services'] as $service)
                                 <option value="{{ $service['id'] }}" @selected(old('service_id') === $service['id'])>{{ $service['name'] }}</option>
@@ -341,6 +341,7 @@
     const branch = document.getElementById('branch');
     const date = document.getElementById('date');
     const time = document.getElementById('time');
+    const service = document.getElementById('service');
     const pickTime = @json($t['pickTime']);
     const noSlots = @json($t['noSlots']);
     const slotsUrl = @json(route('customer.slots', $tenant));
@@ -352,7 +353,8 @@
             return;
         }
         time.add(new Option('…', ''));
-        const url = slotsUrl + '?branch_id=' + encodeURIComponent(branch.value) + '&date=' + encodeURIComponent(date.value);
+        const url = slotsUrl + '?branch_id=' + encodeURIComponent(branch.value) + '&date=' + encodeURIComponent(date.value)
+            + '&service_id=' + encodeURIComponent(service.value);
         const slots = await (await fetch(url)).json();
         time.innerHTML = '';
         if (!slots.data.length) {
@@ -366,6 +368,7 @@
 
     branch.addEventListener('change', loadSlots);
     date.addEventListener('change', loadSlots);
+    service.addEventListener('change', loadSlots);
     loadSlots();
 
     // نقاط تنقّل تحت كل سكة، تظهر فقط إذا البوكسات أكثر من المعروض

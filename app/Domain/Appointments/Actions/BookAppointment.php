@@ -22,16 +22,11 @@ use Illuminate\Validation\ValidationException;
  * Books a car in at a branch, or changes a booking: a registered car, or a customer's phone (linked to
  * the customer when the number is known, else registering a new one, with a new car too when the plate
  * is given) with the car's plate and size when known. The services are priced and timed as at check-in,
- * and the visit must fit the branch's hours and free bays. Bookings at a branch are made one at a time
+ * and the visit must fit the branch's hours and the free bays that take its work. Bookings at a branch are made one at a time
  * so two counters never take the last place together.
  */
 class BookAppointment
 {
-    /**
-     * The shortest visit booked, so services without a set time still hold a place.
-     */
-    public const MINIMUM_MINUTES = 15;
-
     public function __construct(
         private OrderPricing $pricing,
         private AppointmentSchedule $schedule,
@@ -63,11 +58,12 @@ class BookAppointment
         $priced = $this->pricing->price($branch, $size, $data['items']);
 
         $start = CarbonImmutable::createFromFormat('Y-m-d\TH:i', $data['starts_at'], $branch->tenant->timezone)->startOfMinute();
-        $end = $start->addMinutes(max($priced['minutes'], self::MINIMUM_MINUTES));
+        $segments = $this->schedule->visit($data['items']);
+        $end = $start->addMinutes(array_sum(array_column($segments, 'minutes')));
 
-        return DB::transaction(function () use ($actor, $data, $appointment, $branch, $vehicle, $customer, $size, $priced, $start, $end, $confirmed): Appointment {
+        return DB::transaction(function () use ($actor, $data, $appointment, $branch, $vehicle, $customer, $size, $priced, $start, $end, $segments, $confirmed): Appointment {
             Branch::query()->whereKey($branch->id)->lockForUpdate()->first();
-            $this->schedule->ensureBookable($branch, $start, $end, $appointment?->id);
+            $this->schedule->ensureBookable($branch, $start, $segments, $appointment?->id);
 
             // The first time a customer is booked by phone, register them (and their car, if its plate is given)
             // just as a walk-in is registered at check-in.
@@ -95,6 +91,7 @@ class BookAppointment
                 'estimated_total' => $priced['subtotal'],
                 'starts_at' => $start->utc(),
                 'ends_at' => $end->utc(),
+                'bay_segments' => $segments,
                 'notes' => $data['notes'] ?? null,
                 // Changing a booking keeps its status; a new one starts confirmed at the counter, pending online.
                 'status' => $appointment->exists ? $appointment->status : ($confirmed ? AppointmentStatus::Booked : AppointmentStatus::Pending),

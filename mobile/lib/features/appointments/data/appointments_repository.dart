@@ -20,9 +20,10 @@ final appointmentsProvider = FutureProvider.autoDispose.family<DayBookings, Appo
   (ref, query) => ref.watch(appointmentsRepositoryProvider).list(query.branchId, query.date, days: query.days),
 );
 
-/// The times a visit of [minutes] can still be booked on a day; [appointmentId] frees that booking's own place.
+/// The times a visit for the services (ids joined by commas) can still be booked on a day; [appointmentId]
+/// frees that booking's own place.
 final appointmentSlotsProvider = FutureProvider.autoDispose
-    .family<List<AppointmentSlot>, ({String branchId, String date, int minutes, String? appointmentId})>(
+    .family<List<AppointmentSlot>, ({String branchId, String date, String serviceIds, String? appointmentId})>(
       (ref, query) => ref.watch(appointmentsRepositoryProvider).slots(query),
     );
 
@@ -54,7 +55,7 @@ class AppointmentsRepository {
   }
 
   Future<List<AppointmentSlot>> slots(
-    ({String branchId, String date, int minutes, String? appointmentId}) query,
+    ({String branchId, String date, String serviceIds, String? appointmentId}) query,
   ) async {
     final response = await sendRequest(
       () => _dio.get<Map<String, dynamic>>(
@@ -62,7 +63,7 @@ class AppointmentsRepository {
         queryParameters: {
           'branch_id': query.branchId,
           'date': query.date,
-          'minutes': query.minutes,
+          'service_ids[]': query.serviceIds.split(','),
           'appointment_id': ?query.appointmentId,
         },
       ),

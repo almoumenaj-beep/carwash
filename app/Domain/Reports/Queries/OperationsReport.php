@@ -10,7 +10,7 @@ use Carbon\CarbonInterface;
 /**
  * How the wash ran over a period, for the cars checked in then: how many came, were handed over or cancelled,
  * the average minutes in each stage (waiting for the wash, washing with its quality check, ready until handed
- * over), and how many handed-over cars stayed in some stage past the owner's delay limit. The stage that takes
+ * over), and how many handed-over cars stayed in some stage past its delay limit (see Order::delayLimitMinutes). The stage that takes
  * longest is where the wash is held up.
  */
 class OperationsReport
@@ -25,7 +25,7 @@ class OperationsReport
             ->whereIn('branch_id', $branchIds)
             ->where('created_at', '>=', $from->startOfDay()->utc())
             ->where('created_at', '<', $to->startOfDay()->addDay()->utc())
-            ->get(['id', 'status', 'created_at', 'started_at', 'ready_at', 'delivered_at']);
+            ->get(['id', 'status', 'created_at', 'started_at', 'ready_at', 'delivered_at', 'estimated_minutes']);
 
         $delivered = $orders->where('status', OrderStatus::Delivered);
         $average = function (string $fromColumn, string $toColumn) use ($orders): ?int {
@@ -35,11 +35,10 @@ class OperationsReport
 
             return $minutes->isEmpty() ? null : (int) round($minutes->avg());
         };
-        $delayed = $delivered->filter(fn (Order $order) => max(
-            $this->minutes($order->created_at, $order->started_at ?? $order->created_at),
-            $this->minutes($order->started_at ?? $order->created_at, $order->ready_at ?? $order->started_at ?? $order->created_at),
-            $this->minutes($order->ready_at ?? $order->delivered_at, $order->delivered_at),
-        ) >= $delayMinutes);
+        $delayed = $delivered->filter(fn (Order $order) => $this->minutes($order->created_at, $order->started_at ?? $order->created_at) >= $delayMinutes
+            || $this->minutes($order->started_at ?? $order->created_at, $order->ready_at ?? $order->started_at ?? $order->created_at)
+                >= $order->delayLimitMinutes(OrderStatus::InProgress, $delayMinutes)
+            || $this->minutes($order->ready_at ?? $order->delivered_at, $order->delivered_at) >= $delayMinutes);
 
         return [
             'from' => $from->toDateString(),

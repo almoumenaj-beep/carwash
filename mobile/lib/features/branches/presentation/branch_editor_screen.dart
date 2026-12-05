@@ -6,6 +6,7 @@ import '../../../core/network/api_problem.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/problem_message.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../catalog/data/catalog_repository.dart';
 import '../data/branches_repository.dart';
 import '../domain/branch.dart';
 
@@ -307,18 +308,22 @@ class _DayRow extends StatelessWidget {
   }
 }
 
-/// Asks for a bay name; pops with the trimmed name, or null when cancelled.
-class _BayNameDialog extends StatefulWidget {
-  const _BayNameDialog({this.initial});
+/// What the bay dialog pops with: the trimmed name and the service categories the bay takes.
+typedef _BayDetails = ({String name, List<String> categoryIds});
 
-  final String? initial;
+/// Asks for a bay's name and the kinds of work it takes; pops with them, or null when cancelled.
+class _BayDialog extends ConsumerStatefulWidget {
+  const _BayDialog({this.bay});
+
+  final Bay? bay;
 
   @override
-  State<_BayNameDialog> createState() => _BayNameDialogState();
+  ConsumerState<_BayDialog> createState() => _BayDialogState();
 }
 
-class _BayNameDialogState extends State<_BayNameDialog> {
-  late final _controller = TextEditingController(text: widget.initial);
+class _BayDialogState extends ConsumerState<_BayDialog> {
+  late final _controller = TextEditingController(text: widget.bay?.name);
+  late final Set<String> _categoryIds = {...?widget.bay?.categoryIds};
 
   @override
   void dispose() {
@@ -326,21 +331,55 @@ class _BayNameDialogState extends State<_BayNameDialog> {
     super.dispose();
   }
 
+  void _submit() => Navigator.of(context).pop((name: _controller.text.trim(), categoryIds: _categoryIds.toList()));
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final categories = ref.watch(serviceCategoriesProvider).value ?? const [];
 
     return AlertDialog(
-      title: Text(widget.initial == null ? l10n.addBay : l10n.bayName),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        decoration: InputDecoration(labelText: l10n.bayName),
-        onSubmitted: (value) => Navigator.of(context).pop(value.trim()),
+      title: Text(widget.bay == null ? l10n.addBay : l10n.editBay),
+      content: SizedBox(
+        width: 360,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: _controller,
+                autofocus: true,
+                decoration: InputDecoration(labelText: l10n.bayName),
+                onSubmitted: (_) => _submit(),
+              ),
+              if (categories.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(l10n.bayWork, style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final category in categories)
+                      FilterChip(
+                        label: Text(category.name),
+                        selected: _categoryIds.contains(category.id),
+                        onSelected: (on) =>
+                            setState(() => on ? _categoryIds.add(category.id) : _categoryIds.remove(category.id)),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(l10n.bayWorkHint, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ],
+          ),
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
-        FilledButton(onPressed: () => Navigator.of(context).pop(_controller.text.trim()), child: Text(l10n.save)),
+        FilledButton(onPressed: _submit, child: Text(l10n.save)),
       ],
     );
   }
@@ -352,9 +391,9 @@ class _BaysSection extends ConsumerWidget {
 
   final Branch branch;
 
-  Future<String?> _askName(BuildContext context, {String? initial}) => showDialog<String>(
+  Future<_BayDetails?> _ask(BuildContext context, {Bay? bay}) => showDialog<_BayDetails>(
     context: context,
-    builder: (_) => _BayNameDialog(initial: initial),
+    builder: (_) => _BayDialog(bay: bay),
   );
 
   Future<void> _run(BuildContext context, WidgetRef ref, Future<void> Function() change) async {
@@ -374,6 +413,14 @@ class _BaysSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final repository = ref.read(branchesRepositoryProvider);
+    final categories = ref.watch(serviceCategoriesProvider).value ?? const [];
+    String work(Bay bay) {
+      final names = [
+        for (final category in categories)
+          if (bay.categoryIds.contains(category.id)) category.name,
+      ];
+      return names.isEmpty ? l10n.bayAllWork : names.join(l10n.listSeparator);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,9 +432,9 @@ class _BaysSection extends ConsumerWidget {
               icon: const Icon(Icons.add),
               label: Text(l10n.addBay),
               onPressed: () async {
-                final name = await _askName(context);
-                if (name != null && name.isNotEmpty && context.mounted) {
-                  await _run(context, ref, () => repository.addBay(branch.id, name));
+                final details = await _ask(context);
+                if (details != null && details.name.isNotEmpty && context.mounted) {
+                  await _run(context, ref, () => repository.addBay(branch.id, details.name, details.categoryIds));
                 }
               },
             ),
@@ -403,11 +450,18 @@ class _BaysSection extends ConsumerWidget {
                   ListTile(
                     leading: const Icon(Icons.local_car_wash_outlined),
                     title: Text(bay.name),
-                    subtitle: bay.isActive ? null : Text(l10n.bayOutOfService),
+                    subtitle: Text([work(bay), if (!bay.isActive) l10n.bayOutOfService].join(' · ')),
                     onTap: () async {
-                      final name = await _askName(context, initial: bay.name);
-                      if (name != null && name.isNotEmpty && name != bay.name && context.mounted) {
-                        await _run(context, ref, () => repository.updateBay(bay.id, {'name': name}));
+                      final details = await _ask(context, bay: bay);
+                      if (details != null && details.name.isNotEmpty && context.mounted) {
+                        await _run(
+                          context,
+                          ref,
+                          () => repository.updateBay(bay.id, {
+                            'name': details.name,
+                            'service_category_ids': details.categoryIds,
+                          }),
+                        );
                       }
                     },
                     trailing: Switch(

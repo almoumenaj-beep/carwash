@@ -48,7 +48,7 @@ class HomeDashboard
 
     /**
      * The cars still in the wash by stage; a car is delayed once it has been in its current stage for
-     * [$delayMinutes], as on the queue.
+     * its limit (see Order::delayLimitMinutes, from the owner's [$delayMinutes]), as on the queue.
      *
      * @param  list<string>  $branchIds
      * @return array{waiting: int, in_progress: int, ready: int, total: int, delayed: int, delay_minutes: int}
@@ -58,10 +58,10 @@ class HomeDashboard
         $orders = Order::query()
             ->whereIn('branch_id', $branchIds)
             ->whereIn('status', OrderStatus::activeValues())
-            ->get(['id', 'status', 'created_at', 'started_at', 'ready_at']);
+            ->get(['id', 'status', 'created_at', 'started_at', 'ready_at', 'estimated_minutes']);
 
-        $delayedSince = $now->subMinutes($delayMinutes);
-        $delayed = $orders->filter(fn (Order $order) => $this->stageStartedAt($order)->lte($delayedSince))->count();
+        $delayed = $orders->filter(fn (Order $order) => $this->stageStartedAt($order)
+            ->lte($now->subMinutes($order->delayLimitMinutes($order->status, $delayMinutes))))->count();
         $count = fn (OrderStatus $status) => $orders->where('status', $status)->count();
 
         return [

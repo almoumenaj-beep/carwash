@@ -42,6 +42,7 @@ class Appointment extends Model
     {
         return [
             'items' => 'array',
+            'bay_segments' => 'array',
             'estimated_total' => 'integer',
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',

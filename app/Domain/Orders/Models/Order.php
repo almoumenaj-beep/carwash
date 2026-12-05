@@ -128,6 +128,15 @@ class Order extends Model
     }
 
     /**
+     * How long the car may stay in [$stage] before it counts as delayed: the owner's limit, or while being
+     * worked on the time its services take when that is longer (a polish is not late after a wash's time).
+     */
+    public function delayLimitMinutes(OrderStatus $stage, int $delayMinutes): int
+    {
+        return $stage === OrderStatus::InProgress ? max($delayMinutes, $this->estimated_minutes) : $delayMinutes;
+    }
+
+    /**
      * @return BelongsTo<Branch, $this>
      */
     public function branch(): BelongsTo

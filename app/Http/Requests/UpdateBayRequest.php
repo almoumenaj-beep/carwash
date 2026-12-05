@@ -32,6 +32,8 @@ class UpdateBayRequest extends FormRequest
             ],
             'sort_order' => ['sometimes', 'integer', 'between:0,65535'],
             'is_active' => ['sometimes', 'boolean'],
+            'service_category_ids' => ['sometimes', 'array'],
+            'service_category_ids.*' => ['uuid', 'distinct', Rule::exists('service_categories', 'id')->where('tenant_id', $this->user()->tenant_id)],
         ];
     }
 }

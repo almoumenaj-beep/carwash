@@ -129,4 +129,9 @@ class CustomerPageTest extends TestCase
             ->assertOk()
             ->assertJsonStructure(['data' => [['starts_at', 'time', 'free']]]);
     }
+
+    public function test_booking_without_a_service_is_sent_back_to_choose_one(): void
+    {
+        $this->post("/w/{$this->slug}/bookings", [])->assertSessionHasErrors('service_id');
+    }
 }

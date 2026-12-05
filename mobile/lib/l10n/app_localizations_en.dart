@@ -337,6 +337,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addBay => 'Add bay';
 
   @override
+  String get editBay => 'Edit bay';
+
+  @override
+  String get bayWork => 'What this bay takes';
+
+  @override
+  String get bayWorkHint => 'Choose none for a bay that takes every kind of work.';
+
+  @override
+  String get bayAllWork => 'All work';
+
+  @override
+  String moveToBayFor(String category) {
+    return 'Move to $category bay';
+  }
+
+  @override
   String get bayName => 'Bay name';
 
   @override
@@ -2178,7 +2195,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get queueDelayHint =>
-      'A car that stays longer than this in one stage (waiting, washing or ready) shows as delayed on the queue and the home screen.';
+      'A car that stays in one stage (waiting, washing or ready) longer than this shows as delayed on the queue and home. While being washed it gets the time its services take when that is longer.';
 
   @override
   String get queueDelayInvalid => 'Enter 5 to 240 minutes';
@@ -2201,9 +2218,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String dashboardDelayedHint(int minutes) {
-    return 'Over $minutes min in their stage · open the queue';
-  }
+  String get dashboardDelayedHint => 'Past their time in the stage · tap to open the queue';
 
   @override
   String get dashboardNoneDelayed => 'No car is delayed';
@@ -2373,7 +2388,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String delayedNote(int minutes) {
-    return 'A car counts as delayed after $minutes minutes in one stage, as set in the settings.';
+    return 'A car counts as delayed after more than $minutes minutes in one stage, as set in settings. While being washed it gets the time its services take when that is longer.';
   }
 
   @override

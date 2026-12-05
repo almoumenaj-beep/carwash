@@ -41,7 +41,7 @@ class CustomerPageController extends Controller
     }
 
     /**
-     * The bookable start times for a branch and day, for the booking form's time picker.
+     * The bookable start times for a branch, day and chosen service, for the booking form's time picker.
      */
     public function slots(Request $request, Tenant $tenant): JsonResponse
     {
@@ -50,14 +50,18 @@ class CustomerPageController extends Controller
         $request->validate([
             'branch_id' => ['required', 'uuid'],
             'date' => ['required', 'date_format:Y-m-d'],
+            'service_id' => ['nullable', 'uuid'],
         ]);
 
         return $this->tenancy->run($tenant, function () use ($request, $tenant): JsonResponse {
             $branch = Branch::query()->findOrFail($request->input('branch_id'));
             $day = CarbonImmutable::createFromFormat('Y-m-d', $request->input('date'), $tenant->timezone)->startOfDay();
 
+            $schedule = app(AppointmentSchedule::class);
+            $segments = $schedule->visit($request->filled('service_id') ? [['service_id' => $request->input('service_id')]] : []);
+
             return response()->json([
-                'data' => app(AppointmentSchedule::class)->slots($branch, $day, BookAppointment::MINIMUM_MINUTES),
+                'data' => $schedule->slots($branch, $day, $segments),
             ]);
         });
     }
@@ -75,7 +79,7 @@ class CustomerPageController extends Controller
             'customer_phone' => ['required', 'string', 'max:30'],
             'branch_id' => ['required', 'uuid'],
             'vehicle_size_id' => ['nullable', 'uuid'],
-            'service_id' => ['nullable', 'uuid'],
+            'service_id' => ['required', 'uuid'],
             'plate_number' => ['nullable', 'string', 'max:20'],
             'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
             'notes' => ['nullable', 'string', 'max:1000'],
@@ -89,7 +93,7 @@ class CustomerPageController extends Controller
             'customer_name' => $validated['customer_name'],
             'vehicle_size_id' => $validated['vehicle_size_id'] ?? null,
             'plate_number' => $validated['plate_number'] ?? null,
-            'items' => isset($validated['service_id']) ? [['service_id' => $validated['service_id']]] : [],
+            'items' => [['service_id' => $validated['service_id']]],
             'notes' => $validated['notes'] ?? null,
         ];
 

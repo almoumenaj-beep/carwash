@@ -69,6 +69,6 @@ class BranchController extends Controller
 
     private function withBays(Branch $branch): Branch
     {
-        return $branch->load(['bays' => fn ($bays) => $bays->orderBy('sort_order')->orderBy('name')]);
+        return $branch->load(['bays' => fn ($bays) => $bays->with('serviceCategories')->orderBy('sort_order')->orderBy('name')]);
     }
 }
