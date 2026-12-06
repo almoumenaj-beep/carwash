@@ -19,7 +19,9 @@ Route::prefix('/{tenant:slug}')
     ->where(['tenant' => '(?!(?:'.implode('|', Tenant::RESERVED_SLUGS).')(?:/|$))[a-z0-9][a-z0-9-]*'])
     ->group(function (): void {
         Route::get('/', [CustomerPageController::class, 'show'])->name('customer.page');
-        Route::get('/slots', [CustomerPageController::class, 'slots'])->name('customer.slots');
+        Route::get('/slots', [CustomerPageController::class, 'slots'])
+            ->middleware('throttle:60,1')
+            ->name('customer.slots');
         Route::post('/bookings', [CustomerPageController::class, 'book'])
             ->middleware('throttle:12,1')
             ->name('customer.book');

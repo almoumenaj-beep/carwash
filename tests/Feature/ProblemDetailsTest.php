@@ -86,6 +86,13 @@ class ProblemDetailsTest extends TestCase
             ->assertJsonPath('detail', 'العنصر المطلوب غير موجود.');
     }
 
+    public function test_an_unauthenticated_api_request_is_a_401_even_without_asking_for_json(): void
+    {
+        $this->get('/api/v1/me')
+            ->assertUnauthorized()
+            ->assertJsonPath('status', 401);
+    }
+
     public function test_rate_limited_requests_say_when_to_retry(): void
     {
         foreach (range(1, 5) as $attempt) {

@@ -22,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SetRequestLocale::class);
         $middleware->api(append: SetTenantContext::class);
 
+        // The API has no sign-in page to send a guest to: without this a request that does not ask for JSON ends in a 500.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/app/');
+
         // The tenant must be known after authentication and before route model binding queries tenant data.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetTenantContext::class);
     })
