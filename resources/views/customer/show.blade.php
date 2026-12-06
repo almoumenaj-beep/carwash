@@ -27,6 +27,10 @@
         'expires' => $ar ? 'حتى' : 'Until',
         'minutes' => $ar ? 'دقيقة' : 'min',
         'contact' => $ar ? 'تواصل معنا' : 'Contact us',
+        'map' => $ar ? 'الموقع على الخريطة' : 'Find us on the map',
+        'follow' => $ar ? 'تابعنا' : 'Follow us',
+        'whatsapp' => 'WhatsApp', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'snapchat' => 'Snapchat',
+        'x' => 'X', 'facebook' => 'Facebook', 'youtube' => 'YouTube',
         'rights' => $ar ? 'جميع الحقوق محفوظة' : 'All rights reserved',
         'slogan' => $ar ? 'غسيل احترافي وعناية كاملة بسيارتك' : 'A professional wash and complete care for your car',
     ];
@@ -175,6 +179,10 @@
         .foot-inner { max-width: 1120px; margin: 0 auto; padding: 22px 16px 8px; display: grid; gap: 10px; text-align: center; }
         .foot h3 { margin: 0; font-size: 1rem; color: var(--navy); }
         .foot p { margin: 0; color: var(--muted); font-size: .9rem; }
+        .foot a { color: var(--navy-2); font-weight: 700; text-decoration: none; }
+        .foot a:hover { text-decoration: underline; }
+        .foot-socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+        .foot-socials a { border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; background: var(--cream); }
         .foot-note { text-align: center; color: var(--muted); font-size: .82rem; margin: 0; padding: 10px 16px 18px; }
     </style>
 </head>
@@ -331,8 +339,17 @@
     <div class="foot-inner">
         <h3>{{ $t['contact'] }}</h3>
         @foreach($branches as $branch)
-            <p>{{ $branch->name }} — {{ $branch->address }}@if($branch->phone) · <span dir="ltr">{{ $branch->phone }}</span>@endif</p>
+            <p>{{ $branch->name }} — {{ $branch->address }}@if($branch->phone) · <span dir="ltr">{{ $branch->phone }}</span>@endif
+            @if($branch->maps_url) · <a href="{{ $branch->maps_url }}" target="_blank" rel="noopener">{{ $t['map'] }}</a>@endif</p>
         @endforeach
+        @if($socials !== [])
+            <h3>{{ $t['follow'] }}</h3>
+            <div class="foot-socials">
+                @foreach($socials as $platform => $url)
+                    <a href="{{ $url }}" target="_blank" rel="noopener">{{ $t[$platform] }}</a>
+                @endforeach
+            </div>
+        @endif
     </div>
     <p class="foot-note">© {{ date('Y') }} {{ $tenant->name }} — {{ $t['rights'] }}</p>
 </footer>

@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * A physical car wash location of a tenant.
  */
-#[Fillable(['name', 'code', 'phone', 'address', 'opening_hours', 'is_active'])]
+#[Fillable(['name', 'code', 'phone', 'address', 'maps_url', 'opening_hours', 'is_active'])]
 #[UseFactory(BranchFactory::class)]
 #[UsePolicy(BranchPolicy::class)]
 class Branch extends Model

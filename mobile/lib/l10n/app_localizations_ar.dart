@@ -2215,11 +2215,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteOfferConfirm => 'سيختفي من صفحة العملاء فوراً.';
 
   @override
-  String get queueDelayField => 'متى تُعدّ السيارة متأخرة (بالدقائق)';
+  String get queueDelayField => 'أقصى انتظار قبل الغسيل وقبل الاستلام (بالدقائق)';
 
   @override
   String get queueDelayHint =>
-      'إذا بقيت السيارة في مرحلة واحدة (انتظار أو غسيل أو جاهزة) أكثر من هذا الوقت تظهر متأخرة في الطابور والرئيسية. وأثناء التشغيل تُعطى مدة خدماتها إذا كانت أطول.';
+      'إذا انتظرت السيارة للغسيل، أو بقيت جاهزة ولم يستلمها العميل، أكثر من هذا الوقت تظهر متأخرة. وقت الغسيل نفسه يحدده وقت خدماتها، فلا تتأخر قبل أن ينتهي.';
+
+  @override
+  String get socialLinksSection => 'حسابات التواصل';
+
+  @override
+  String get socialLinksHint =>
+      'تظهر في صفحة العميل. اكتب الرابط أو اسم المستخدم فقط، وفي الواتساب اكتب الرقم. اترك الخانة فارغة لإخفائها.';
+
+  @override
+  String get mapsLinkField => 'الموقع على الخريطة';
+
+  @override
+  String get mapsLinkHint => 'افتح الفرع في خرائط قوقل واضغط مشاركة ثم الصق الرابط هنا. يظهر في صفحة العميل.';
 
   @override
   String get queueDelayInvalid => 'اكتب عدد الدقائق من 5 إلى 240';
@@ -2412,7 +2425,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String delayedNote(int minutes) {
-    return 'السيارة تُعدّ متأخرة إذا بقيت أكثر من $minutes دقيقة في مرحلة واحدة، حسب الإعدادات. وأثناء التشغيل تُعطى مدة خدماتها إذا كانت أطول.';
+    return 'تُعدّ السيارة متأخرة إذا انتظرت للغسيل أو للاستلام أكثر من $minutes دقيقة، أو إذا زاد غسيلها عن وقت خدماتها.';
   }
 
   @override

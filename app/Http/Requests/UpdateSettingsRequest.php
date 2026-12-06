@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Domain\Identity\Enums\Permission;
+use App\Domain\Platform\Support\SocialLinks;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -24,6 +25,7 @@ class UpdateSettingsRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...$this->socialLinkRules(),
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'locale' => ['sometimes', 'required', 'in:ar,en'],
             'timezone' => ['sometimes', 'required', 'timezone:all'],
@@ -41,5 +43,21 @@ class UpdateSettingsRequest extends FormRequest
             'appointment_grace_minutes' => ['sometimes', 'nullable', 'integer', 'between:5,720'],
             'queue_delay_minutes' => ['sometimes', 'required', 'integer', 'between:5,240'],
         ];
+    }
+
+    /**
+     * The social accounts shown on the customer page: each a link, a username or (WhatsApp) a number.
+     *
+     * @return array<string, array<int, string>>
+     */
+    private function socialLinkRules(): array
+    {
+        $rules = ['social_links' => ['sometimes', 'array:'.implode(',', SocialLinks::PLATFORMS)]];
+
+        foreach (SocialLinks::PLATFORMS as $platform) {
+            $rules["social_links.{$platform}"] = ['nullable', 'string', 'max:255', 'regex:'.SocialLinks::pattern($platform)];
+        }
+
+        return $rules;
     }
 }

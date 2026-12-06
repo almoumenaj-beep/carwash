@@ -1205,8 +1205,12 @@
   "offerActiveField": "Shown on the customer page",
   "deleteOfferTitle": "Delete the offer?",
   "deleteOfferConfirm": "It disappears from the customer page right away.",
-  "queueDelayField": "When a car counts as delayed (minutes)",
-  "queueDelayHint": "A car that stays in one stage (waiting, washing or ready) longer than this shows as delayed on the queue and home. While being washed it gets the time its services take when that is longer.",
+  "queueDelayField": "Longest wait before the wash and before pickup (minutes)",
+  "queueDelayHint": "A car waiting for its wash, or ready and not collected, for longer than this shows as delayed. The wash itself is timed by its services, so a car is not late before they are done.",
+  "socialLinksSection": "Social accounts",
+  "socialLinksHint": "Shown on the customer page. Write a link or just the username; for WhatsApp, the number. Leave a field empty to hide it.",
+  "mapsLinkField": "Location on the map",
+  "mapsLinkHint": "Open the branch in Google Maps, tap Share, and paste the link here. It appears on the customer page.",
   "queueDelayInvalid": "Enter 5 to 240 minutes",
   "dashboardSubtitle": "Here is your car wash today",
   "dashboardOperationsTitle": "Right now",
@@ -1333,7 +1337,7 @@
   "stagePickup": "Ready until picked up",
   "stageTotal": "Check-in to hand-over",
   "slowestStageNote": "The longest stage, in red, is where the wash is held up.",
-  "delayedNote": "A car counts as delayed after more than {minutes} minutes in one stage, as set in settings. While being washed it gets the time its services take when that is longer.",
+  "delayedNote": "A car counts as delayed after more than {minutes} minutes waiting for the wash or for pickup, or when its wash runs past the time its services take.",
   "@delayedNote": {
     "placeholders": {
       "minutes": {

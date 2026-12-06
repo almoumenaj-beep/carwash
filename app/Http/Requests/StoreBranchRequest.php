@@ -44,6 +44,7 @@ class StoreBranchRequest extends FormRequest
             ],
             'phone' => ['nullable', 'string', 'max:32'],
             'address' => ['nullable', 'string', 'max:255'],
+            'maps_url' => ['nullable', 'url:http,https', 'max:500'],
             'opening_hours' => ['sometimes', 'array:'.implode(',', Branch::WEEK_DAYS)],
             'opening_hours.*' => [new OpeningHoursDay],
         ];

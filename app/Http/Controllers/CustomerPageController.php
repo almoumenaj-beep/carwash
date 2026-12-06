@@ -10,6 +10,7 @@ use App\Domain\Catalog\Models\VehicleSize;
 use App\Domain\Crm\Support\PhoneNumber;
 use App\Domain\Platform\Models\Branch;
 use App\Domain\Platform\Models\Tenant;
+use App\Domain\Platform\Support\SocialLinks;
 use App\Domain\Platform\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
@@ -37,6 +38,7 @@ class CustomerPageController extends Controller
             'sizes' => VehicleSize::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'services' => $this->services($tenant),
             'packages' => $this->packages($tenant),
+            'socials' => app(SocialLinks::class)->urls($tenant->social_links),
         ]));
     }
 

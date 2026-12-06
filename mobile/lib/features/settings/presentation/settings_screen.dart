@@ -52,6 +52,10 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
   late final _vatNumber = TextEditingController(text: widget.settings.vatNumber);
   late final _graceMinutes = TextEditingController(text: widget.settings.appointmentGraceMinutes?.toString());
   late final _queueDelayMinutes = TextEditingController(text: '${widget.settings.queueDelayMinutes}');
+  late final Map<String, TextEditingController> _social = {
+    for (final platform in AppSettings.socialPlatforms)
+      platform: TextEditingController(text: widget.settings.socialLinks[platform]),
+  };
   late bool _pricesIncludeVat = widget.settings.pricesIncludeVat;
   late bool _pointsEnabled = widget.settings.pointsEnabled;
   late bool _membershipsEnabled = widget.settings.membershipsEnabled;
@@ -77,6 +81,9 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
     _vatNumber.dispose();
     _graceMinutes.dispose();
     _queueDelayMinutes.dispose();
+    for (final controller in _social.values) {
+      controller.dispose();
+    }
     _pointsEarnAmount.dispose();
     _pointsRedeemPoints.dispose();
     _pointsRedeemValue.dispose();
@@ -102,6 +109,16 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
     }
   }
 
+  static String _socialLabel(String platform) => switch (platform) {
+    'whatsapp' => 'WhatsApp',
+    'instagram' => 'Instagram',
+    'tiktok' => 'TikTok',
+    'snapchat' => 'Snapchat',
+    'x' => 'X',
+    'facebook' => 'Facebook',
+    _ => 'YouTube',
+  };
+
   Future<void> _save() async {
     final money = ref.read(moneyFormatProvider);
     if (!_formKey.currentState!.validate()) {
@@ -121,6 +138,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
         'vat_number': _vatNumber.text.trim().isEmpty ? null : _vatNumber.text.trim(),
         'appointment_grace_minutes': int.tryParse(_graceMinutes.text.trim()),
         'queue_delay_minutes': int.parse(_queueDelayMinutes.text.trim()),
+        'social_links': {for (final entry in _social.entries) entry.key: entry.value.text.trim()},
         'memberships_enabled': _membershipsEnabled,
         'points_enabled': _pointsEnabled,
         if (_pointsEnabled) ...{
@@ -237,6 +255,27 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                   controller: _vatNumber,
                   decoration: InputDecoration(labelText: l10n.vatNumber, errorText: _problem?.fieldError('vat_number')),
                 ),
+              ],
+            ),
+            _Section(
+              title: l10n.socialLinksSection,
+              children: [
+                Text(l10n.socialLinksHint, style: theme.textTheme.bodySmall),
+                const SizedBox(height: 8),
+                for (final platform in AppSettings.socialPlatforms)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: TextFormField(
+                      controller: _social[platform],
+                      keyboardType: platform == 'whatsapp' ? TextInputType.phone : TextInputType.url,
+                      textDirection: TextDirection.ltr,
+                      decoration: InputDecoration(
+                        labelText: _socialLabel(platform),
+                        hintText: platform == 'whatsapp' ? '+973 3999 1111' : '@username',
+                        errorText: _problem?.fieldError('social_links.$platform'),
+                      ),
+                    ),
+                  ),
               ],
             ),
             _Section(

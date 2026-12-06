@@ -41,6 +41,7 @@ class UpdateBranchRequest extends FormRequest
             ],
             'phone' => ['sometimes', 'nullable', 'string', 'max:32'],
             'address' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'maps_url' => ['sometimes', 'nullable', 'url:http,https', 'max:500'],
             'opening_hours' => ['sometimes', 'array:'.implode(',', Branch::WEEK_DAYS)],
             'opening_hours.*' => [new OpeningHoursDay],
             'is_active' => ['sometimes', 'required', 'boolean'],

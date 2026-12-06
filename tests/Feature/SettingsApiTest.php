@@ -46,6 +46,33 @@ class SettingsApiTest extends TestCase
         $this->patchJson('/api/v1/settings', ['queue_delay_minutes' => 2])->assertUnprocessable()->assertJsonValidationErrors('queue_delay_minutes');
     }
 
+    public function test_the_owner_saves_the_social_accounts_and_clears_one_by_leaving_it_empty(): void
+    {
+        Sanctum::actingAs($this->createStaff($this->tenant, DefaultRole::Owner));
+
+        $this->patchJson('/api/v1/settings', ['social_links' => ['instagram' => ' @shinewash ', 'whatsapp' => '+973 3999 1111', 'tiktok' => '']])
+            ->assertOk()
+            ->assertJsonPath('data.social_links', ['instagram' => '@shinewash', 'whatsapp' => '+973 3999 1111']);
+        $this->patchJson('/api/v1/settings', ['social_links' => ['instagram' => '']])
+            ->assertOk()
+            ->assertJsonPath('data.social_links', []);
+    }
+
+    public function test_a_social_account_must_be_a_web_link_or_a_username(): void
+    {
+        Sanctum::actingAs($this->createStaff($this->tenant, DefaultRole::Owner));
+
+        $this->patchJson('/api/v1/settings', ['social_links' => ['instagram' => 'javascript:alert(1)']])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('social_links.instagram');
+        $this->patchJson('/api/v1/settings', ['social_links' => ['whatsapp' => 'call me']])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('social_links.whatsapp');
+        $this->patchJson('/api/v1/settings', ['social_links' => ['myspace' => 'x']])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('social_links');
+    }
+
     public function test_the_booking_grace_time_is_set_or_switched_off(): void
     {
         Sanctum::actingAs($this->createStaff($this->tenant, DefaultRole::Owner));

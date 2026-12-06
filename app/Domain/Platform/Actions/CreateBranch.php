@@ -16,7 +16,7 @@ class CreateBranch
     public function __construct(private AuditTrail $auditTrail) {}
 
     /**
-     * @param  array{name: string, code: string, phone?: ?string, address?: ?string, opening_hours?: array<string, mixed>}  $data
+     * @param  array{name: string, code: string, phone?: ?string, address?: ?string, maps_url?: ?string, opening_hours?: array<string, mixed>}  $data
      */
     public function handle(User $actor, array $data): Branch
     {

@@ -10,6 +10,7 @@ void main() {
       'code': 'MAIN',
       'phone': null,
       'address': 'Manama',
+      'maps_url': 'https://maps.google.com/?q=26.2,50.5',
       'is_active': true,
       'opening_hours': {
         'sat': {'opens': '08:00', 'closes': '22:00'},
@@ -27,6 +28,7 @@ void main() {
     expect(branch.openingHours['fri'], isNull);
     expect(branch.openingHours['mon'], isNull, reason: 'days missing from the payload are closed');
     expect(branch.bays.single.name, 'Bay 1');
+    expect(branch.mapsUrl, 'https://maps.google.com/?q=26.2,50.5');
   });
 
   test('day hours serialise back to the API shape', () {
@@ -44,8 +46,10 @@ void main() {
       'vat_rate': 10,
       'prices_include_vat': true,
       'vat_number': null,
+      'social_links': {'instagram': '@shinewash'},
     });
 
+    expect(settings.socialLinks, {'instagram': '@shinewash'});
     expect(settings.currencyDecimals, 3);
     expect(settings.vatRate, 10.0);
     expect(settings.pricesIncludeVat, isTrue);

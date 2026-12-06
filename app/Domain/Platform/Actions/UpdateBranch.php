@@ -15,7 +15,7 @@ class UpdateBranch
     public function __construct(private AuditTrail $auditTrail) {}
 
     /**
-     * @param  array{name?: string, code?: string, phone?: ?string, address?: ?string, opening_hours?: array<string, mixed>, is_active?: bool}  $data
+     * @param  array{name?: string, code?: string, phone?: ?string, address?: ?string, maps_url?: ?string, opening_hours?: array<string, mixed>, is_active?: bool}  $data
      */
     public function handle(User $actor, Branch $branch, array $data): Branch
     {

@@ -4049,14 +4049,38 @@ abstract class AppLocalizations {
   /// No description provided for @queueDelayField.
   ///
   /// In en, this message translates to:
-  /// **'When a car counts as delayed (minutes)'**
+  /// **'Longest wait before the wash and before pickup (minutes)'**
   String get queueDelayField;
 
   /// No description provided for @queueDelayHint.
   ///
   /// In en, this message translates to:
-  /// **'A car that stays in one stage (waiting, washing or ready) longer than this shows as delayed on the queue and home. While being washed it gets the time its services take when that is longer.'**
+  /// **'A car waiting for its wash, or ready and not collected, for longer than this shows as delayed. The wash itself is timed by its services, so a car is not late before they are done.'**
   String get queueDelayHint;
+
+  /// No description provided for @socialLinksSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Social accounts'**
+  String get socialLinksSection;
+
+  /// No description provided for @socialLinksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the customer page. Write a link or just the username; for WhatsApp, the number. Leave a field empty to hide it.'**
+  String get socialLinksHint;
+
+  /// No description provided for @mapsLinkField.
+  ///
+  /// In en, this message translates to:
+  /// **'Location on the map'**
+  String get mapsLinkField;
+
+  /// No description provided for @mapsLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the branch in Google Maps, tap Share, and paste the link here. It appears on the customer page.'**
+  String get mapsLinkHint;
 
   /// No description provided for @queueDelayInvalid.
   ///
@@ -4403,7 +4427,7 @@ abstract class AppLocalizations {
   /// No description provided for @delayedNote.
   ///
   /// In en, this message translates to:
-  /// **'A car counts as delayed after more than {minutes} minutes in one stage, as set in settings. While being washed it gets the time its services take when that is longer.'**
+  /// **'A car counts as delayed after more than {minutes} minutes waiting for the wash or for pickup, or when its wash runs past the time its services take.'**
   String delayedNote(int minutes);
 
   /// No description provided for @custVisited.

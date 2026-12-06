@@ -44,6 +44,18 @@ class BranchApiTest extends TestCase
         $this->assertDatabaseHas('activity_log', ['event' => 'branch.created', 'subject_id' => $response->json('data.id')]);
     }
 
+    public function test_a_branch_keeps_its_map_link_which_must_be_a_web_address(): void
+    {
+        Sanctum::actingAs($this->owner);
+        $id = $this->postJson('/api/v1/branches', ['name' => 'Riffa', 'code' => 'RIF-1', 'maps_url' => 'https://maps.google.com/?q=26.1,50.5'])
+            ->assertCreated()
+            ->assertJsonPath('data.maps_url', 'https://maps.google.com/?q=26.1,50.5')
+            ->json('data.id');
+
+        $this->patchJson("/api/v1/branches/{$id}", ['maps_url' => 'javascript:alert(1)'])->assertUnprocessable()->assertJsonValidationErrors('maps_url');
+        $this->patchJson("/api/v1/branches/{$id}", ['maps_url' => null])->assertOk()->assertJsonPath('data.maps_url', null);
+    }
+
     public function test_opening_hours_accept_closed_days_and_late_closing(): void
     {
         Sanctum::actingAs($this->owner);

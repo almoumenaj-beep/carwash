@@ -76,6 +76,20 @@ class CustomerPageTest extends TestCase
             ->assertDontSee('Offers');
     }
 
+    public function test_the_page_links_the_social_accounts_and_each_branchs_place_on_the_map(): void
+    {
+        $this->tenant->update(['social_links' => ['instagram' => '@shinewash', 'whatsapp' => '+973 3999 1111', 'tiktok' => 'https://www.tiktok.com/@shine']]);
+        $this->inTenant(fn () => $this->branch->update(['maps_url' => 'https://maps.google.com/?q=26.2,50.5']));
+
+        $this->get("/w/{$this->slug}")
+            ->assertOk()
+            ->assertSee('href="https://instagram.com/shinewash"', false)
+            ->assertSee('href="https://wa.me/97339991111"', false)
+            ->assertSee('href="https://www.tiktok.com/@shine"', false)
+            ->assertSee('href="https://maps.google.com/?q=26.2,50.5"', false)
+            ->assertDontSee('snapchat', false);
+    }
+
     public function test_an_unknown_slug_is_not_found(): void
     {
         $this->get('/w/no-such-car-wash')->assertNotFound();

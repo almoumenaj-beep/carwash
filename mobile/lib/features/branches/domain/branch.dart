@@ -27,6 +27,7 @@ class Branch {
     required this.code,
     required this.phone,
     required this.address,
+    this.mapsUrl,
     required this.isActive,
     required this.openingHours,
     required this.bays,
@@ -41,6 +42,7 @@ class Branch {
       code: json['code'] as String,
       phone: json['phone'] as String?,
       address: json['address'] as String?,
+      mapsUrl: json['maps_url'] as String?,
       isActive: json['is_active'] as bool,
       openingHours: {
         for (final day in weekDays)
@@ -55,6 +57,9 @@ class Branch {
   final String code;
   final String? phone;
   final String? address;
+
+  /// A link to the branch on the map, shown on the customer page.
+  final String? mapsUrl;
   final bool isActive;
 
   /// Every day of [weekDays]; null means closed.

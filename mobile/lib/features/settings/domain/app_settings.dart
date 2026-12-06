@@ -20,6 +20,7 @@ class AppSettings {
     this.pointsExpiryMonths,
     this.membershipsEnabled = false,
     this.messageTemplates = const MessageTemplates(),
+    this.socialLinks = const {},
   });
 
   factory AppSettings.fromJson(Map<String, dynamic> json) => AppSettings(
@@ -40,6 +41,10 @@ class AppSettings {
     pointsExpiryMonths: json['points_expiry_months'] as int?,
     membershipsEnabled: json['memberships_enabled'] as bool? ?? false,
     messageTemplates: MessageTemplates.fromJson(json['message_templates'] as Map<String, dynamic>?),
+    socialLinks: {
+      for (final entry in ((json['social_links'] as Map<String, dynamic>?) ?? const {}).entries)
+        entry.key: entry.value as String,
+    },
   );
 
   final String name;
@@ -79,4 +84,10 @@ class AppSettings {
 
   /// The WhatsApp messages staff send, as the owner wrote them.
   final MessageTemplates messageTemplates;
+
+  /// The accounts shown on the customer page, by platform (see [socialPlatforms]): a link, a username or a number.
+  final Map<String, String> socialLinks;
+
+  /// The platforms an account can be given for, in display order; the keys of [socialLinks].
+  static const socialPlatforms = ['whatsapp', 'instagram', 'tiktok', 'snapchat', 'x', 'facebook', 'youtube'];
 }

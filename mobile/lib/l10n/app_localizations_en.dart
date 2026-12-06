@@ -2191,11 +2191,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteOfferConfirm => 'It disappears from the customer page right away.';
 
   @override
-  String get queueDelayField => 'When a car counts as delayed (minutes)';
+  String get queueDelayField => 'Longest wait before the wash and before pickup (minutes)';
 
   @override
   String get queueDelayHint =>
-      'A car that stays in one stage (waiting, washing or ready) longer than this shows as delayed on the queue and home. While being washed it gets the time its services take when that is longer.';
+      'A car waiting for its wash, or ready and not collected, for longer than this shows as delayed. The wash itself is timed by its services, so a car is not late before they are done.';
+
+  @override
+  String get socialLinksSection => 'Social accounts';
+
+  @override
+  String get socialLinksHint =>
+      'Shown on the customer page. Write a link or just the username; for WhatsApp, the number. Leave a field empty to hide it.';
+
+  @override
+  String get mapsLinkField => 'Location on the map';
+
+  @override
+  String get mapsLinkHint =>
+      'Open the branch in Google Maps, tap Share, and paste the link here. It appears on the customer page.';
 
   @override
   String get queueDelayInvalid => 'Enter 5 to 240 minutes';
@@ -2388,7 +2402,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String delayedNote(int minutes) {
-    return 'A car counts as delayed after more than $minutes minutes in one stage, as set in settings. While being washed it gets the time its services take when that is longer.';
+    return 'A car counts as delayed after more than $minutes minutes waiting for the wash or for pickup, or when its wash runs past the time its services take.';
   }
 
   @override

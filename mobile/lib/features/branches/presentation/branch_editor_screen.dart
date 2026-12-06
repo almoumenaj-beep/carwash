@@ -51,6 +51,7 @@ class _BranchFormState extends ConsumerState<_BranchForm> {
   late final _code = TextEditingController(text: widget.branch?.code);
   late final _phone = TextEditingController(text: widget.branch?.phone);
   late final _address = TextEditingController(text: widget.branch?.address);
+  late final _mapsUrl = TextEditingController(text: widget.branch?.mapsUrl);
   late final Map<String, DayHours?> _hours = {
     for (final day in weekDays) day: widget.branch == null ? DayHours.standard : widget.branch!.openingHours[day],
   };
@@ -66,6 +67,7 @@ class _BranchFormState extends ConsumerState<_BranchForm> {
     _code.dispose();
     _phone.dispose();
     _address.dispose();
+    _mapsUrl.dispose();
     super.dispose();
   }
 
@@ -89,6 +91,7 @@ class _BranchFormState extends ConsumerState<_BranchForm> {
       'code': _code.text.trim(),
       'phone': _optional(_phone),
       'address': _optional(_address),
+      'maps_url': _optional(_mapsUrl),
       'opening_hours': {for (final day in weekDays) day: _hours[day]?.toJson()},
       if (!_isNew) 'is_active': _isActive,
     };
@@ -177,7 +180,7 @@ class _BranchFormState extends ConsumerState<_BranchForm> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final hoursError = _problem?.errors.entries.where((entry) => entry.key.startsWith('opening_hours')).firstOrNull;
-    final knownFields = {'name', 'code', 'phone', 'address', 'is_active'};
+    final knownFields = {'name', 'code', 'phone', 'address', 'maps_url', 'is_active'};
     final hasKnownError = _problem != null && (_problem!.errors.keys.any(knownFields.contains) || hoursError != null);
     final generalError = _problem != null && !hasKnownError ? problemMessage(context, _problem!) : null;
 
@@ -225,6 +228,18 @@ class _BranchFormState extends ConsumerState<_BranchForm> {
             TextFormField(
               controller: _address,
               decoration: InputDecoration(labelText: l10n.addressField, errorText: _problem?.fieldError('address')),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _mapsUrl,
+              keyboardType: TextInputType.url,
+              textDirection: TextDirection.ltr,
+              decoration: InputDecoration(
+                labelText: l10n.mapsLinkField,
+                helperText: l10n.mapsLinkHint,
+                helperMaxLines: 3,
+                errorText: _problem?.fieldError('maps_url'),
+              ),
             ),
             if (!_isNew)
               SwitchListTile(
