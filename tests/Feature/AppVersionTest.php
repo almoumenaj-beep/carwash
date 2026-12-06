@@ -76,6 +76,6 @@ class AppVersionTest extends TestCase
         File::put($this->versionFile, json_encode(['version' => '1.0.42', 'commit' => 'abc1234', 'built_at' => null]));
         $this->buildCarWash();
 
-        $this->get("/w/{$this->tenant->slug}")->assertOk()->assertSee('v1.0.42');
+        $this->get("/{$this->tenant->slug}")->assertOk()->assertSee('v1.0.42');
     }
 }

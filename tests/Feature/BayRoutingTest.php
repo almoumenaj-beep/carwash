@@ -180,7 +180,7 @@ class BayRoutingTest extends TestCase
     public function test_the_public_page_offers_times_for_the_chosen_service(): void
     {
         $this->book([$this->polish], '10:00')->assertCreated();
-        $url = "/w/{$this->tenant->slug}/slots?branch_id={$this->branch->id}&date=2026-11-04&service_id=";
+        $url = "/{$this->tenant->slug}/slots?branch_id={$this->branch->id}&date=2026-11-04&service_id=";
 
         $polishTimes = $this->getJson($url.$this->polish->id)->assertOk()->json('data.*.time');
         $washTimes = $this->getJson($url.$this->wash->id)->assertOk()->json('data.*.time');

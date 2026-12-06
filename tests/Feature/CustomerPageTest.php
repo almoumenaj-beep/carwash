@@ -63,7 +63,7 @@ class CustomerPageTest extends TestCase
             $amountDiscountPackage->packageItems()->attach([$this->wash->id => ['sort_order' => 0]]);
         });
 
-        $this->get("/w/{$this->slug}")
+        $this->get("/{$this->slug}")
             ->assertOk()
             ->assertSee($this->tenant->name)
             ->assertSee('Exterior wash')
@@ -81,7 +81,7 @@ class CustomerPageTest extends TestCase
         $this->tenant->update(['social_links' => ['instagram' => '@shinewash', 'whatsapp' => '+973 3999 1111', 'tiktok' => 'https://www.tiktok.com/@shine']]);
         $this->inTenant(fn () => $this->branch->update(['maps_url' => 'https://maps.google.com/?q=26.2,50.5']));
 
-        $this->get("/w/{$this->slug}")
+        $this->get("/{$this->slug}")
             ->assertOk()
             ->assertSee('href="https://instagram.com/shinewash"', false)
             ->assertSee('href="https://wa.me/97339991111"', false)
@@ -92,14 +92,27 @@ class CustomerPageTest extends TestCase
 
     public function test_an_unknown_slug_is_not_found(): void
     {
-        $this->get('/w/no-such-car-wash')->assertNotFound();
+        $this->get('/no-such-car-wash')->assertNotFound();
+    }
+
+    public function test_the_first_address_of_the_page_still_works_by_moving_to_the_new_one(): void
+    {
+        $this->get("/w/{$this->slug}")->assertStatus(301)->assertRedirect("/{$this->slug}");
+    }
+
+    public function test_the_sites_own_paths_are_not_taken_as_car_wash_addresses(): void
+    {
+        $this->get('/app')->assertRedirect('/app/');
+        $this->get('/api')->assertNotFound();
+        $this->get('/up')->assertOk();
+
     }
 
     public function test_a_customer_books_a_visit_and_a_real_appointment_is_created(): void
     {
         [, $startsAt] = $this->bookableSlot();
 
-        $this->post("/w/{$this->slug}/bookings", [
+        $this->post("/{$this->slug}/bookings", [
             'customer_name' => 'Sara',
             'customer_phone' => '3999 2222',
             'branch_id' => $this->branch->id,
@@ -107,7 +120,7 @@ class CustomerPageTest extends TestCase
             'service_id' => $this->wash->id,
             'starts_at' => $startsAt,
         ])
-            ->assertRedirect("/w/{$this->slug}")
+            ->assertRedirect("/{$this->slug}")
             ->assertSessionHas('booked');
 
         $appointment = $this->inTenant(fn () => Appointment::query()->sole());
@@ -127,7 +140,7 @@ class CustomerPageTest extends TestCase
 
     public function test_booking_with_missing_details_bounces_back_with_errors(): void
     {
-        $this->post("/w/{$this->slug}/bookings", [
+        $this->post("/{$this->slug}/bookings", [
             'customer_name' => '',
             'customer_phone' => '',
             'branch_id' => $this->branch->id,
@@ -139,13 +152,13 @@ class CustomerPageTest extends TestCase
     {
         [$day] = $this->bookableSlot();
 
-        $this->getJson("/w/{$this->slug}/slots?branch_id={$this->branch->id}&date={$day->toDateString()}")
+        $this->getJson("/{$this->slug}/slots?branch_id={$this->branch->id}&date={$day->toDateString()}")
             ->assertOk()
             ->assertJsonStructure(['data' => [['starts_at', 'time', 'free']]]);
     }
 
     public function test_booking_without_a_service_is_sent_back_to_choose_one(): void
     {
-        $this->post("/w/{$this->slug}/bookings", [])->assertSessionHasErrors('service_id');
+        $this->post("/{$this->slug}/bookings", [])->assertSessionHasErrors('service_id');
     }
 }

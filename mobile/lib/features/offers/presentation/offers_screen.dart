@@ -40,7 +40,7 @@ class OffersScreen extends ConsumerWidget {
                 Text(l10n.offersPageHint, style: Theme.of(context).textTheme.bodyMedium),
                 const SizedBox(height: 8),
                 SelectableText(
-                  '/w/$slug',
+                  '/$slug',
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.start,
                   style: Theme.of(context).textTheme.titleMedium

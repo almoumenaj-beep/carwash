@@ -42,7 +42,7 @@ class Me {
   final String? phone;
   final String carWashName;
 
-  /// The car wash's public page address is /w/{slug} on the server's site.
+  /// The car wash's public page address is /{slug} on the server's site.
   final String slug;
   final bool isOwner;
   final bool allBranches;

@@ -21,7 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The car wash's public customer page at /w/{slug}: the services with their prices, the packages,
+ * The car wash's public customer page at /{slug}: the services with their prices, the packages,
  * and a booking form that books a real appointment, exactly as if reception had typed it. No sign-in:
  * the tenant comes from the address, and a TenantContext is opened around every query.
  */

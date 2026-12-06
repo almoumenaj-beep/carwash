@@ -271,6 +271,10 @@ server {
     location /app/ {
         index index.html;
         add_header Cache-Control "no-cache" always;
+        # A location with its own add_header drops the ones of the server block, so they are repeated here.
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
         try_files \$uri \$uri/ /index.php?\$query_string;
     }
 

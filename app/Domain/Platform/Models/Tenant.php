@@ -25,6 +25,17 @@ class Tenant extends Model
     use HasFactory, HasUuids, SoftDeletes;
 
     /**
+     * Words that can not be a car wash's address, because the car wash's public page lives at the site's root
+     * (/goldenshine) and these are the site's own paths.
+     *
+     * @var list<string>
+     */
+    public const RESERVED_SLUGS = [
+        'api', 'app', 'w', 'up', 'admin', 'login', 'logout', 'storage', 'build', 'vendor', 'assets',
+        'static', 'public', 'index', 'health', 'docs', 'sanctum', 'horizon', 'telescope',
+    ];
+
+    /**
      * Mirrors the database defaults so a freshly created tenant is usable before it is refreshed.
      *
      * @var array<string, mixed>
