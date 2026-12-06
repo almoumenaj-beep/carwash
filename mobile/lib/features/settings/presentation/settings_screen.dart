@@ -6,6 +6,7 @@ import '../../../core/money/money_format.dart';
 import '../../../core/network/api_problem.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/problem_message.dart';
+import '../../../core/widgets/version_label.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/presentation/app_shell.dart';
 import '../../memberships/presentation/membership_plans_screen.dart';
@@ -441,6 +442,8 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
               const SizedBox(height: 12),
               Text(generalError, style: TextStyle(color: theme.colorScheme.error)),
             ],
+            const SizedBox(height: 8),
+            const VersionLabel(),
           ],
         ),
       ),

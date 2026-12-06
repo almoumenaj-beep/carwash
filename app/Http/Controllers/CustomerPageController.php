@@ -10,6 +10,7 @@ use App\Domain\Catalog\Models\VehicleSize;
 use App\Domain\Crm\Support\PhoneNumber;
 use App\Domain\Platform\Models\Branch;
 use App\Domain\Platform\Models\Tenant;
+use App\Domain\Platform\Support\AppVersion;
 use App\Domain\Platform\Support\SocialLinks;
 use App\Domain\Platform\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -39,6 +40,7 @@ class CustomerPageController extends Controller
             'services' => $this->services($tenant),
             'packages' => $this->packages($tenant),
             'socials' => app(SocialLinks::class)->urls($tenant->social_links),
+            'version' => app(AppVersion::class)->describe()['version'],
         ]));
     }
 

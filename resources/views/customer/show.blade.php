@@ -351,7 +351,7 @@
             </div>
         @endif
     </div>
-    <p class="foot-note">© {{ date('Y') }} {{ $tenant->name }} — {{ $t['rights'] }}</p>
+    <p class="foot-note">© {{ date('Y') }} {{ $tenant->name }} — {{ $t['rights'] }} · v{{ $version }}</p>
 </footer>
 
 <script>

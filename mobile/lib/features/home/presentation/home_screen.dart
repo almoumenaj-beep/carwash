@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/branch_chips.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/version_label.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/me.dart';
@@ -100,6 +101,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Center(child: CircularProgressIndicator()),
               ),
             },
+            const SizedBox(height: 24),
+            const VersionLabel(),
           ],
         ),
       ),

@@ -6,6 +6,7 @@ import '../../../core/network/api_problem.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/language_button.dart';
 import '../../../core/widgets/problem_message.dart';
+import '../../../core/widgets/version_label.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/session_controller.dart';
 import '../data/auth_repository.dart';
@@ -141,6 +142,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         label: Text(l10n.switchUserWithPin),
                       ),
                     ],
+                    const SizedBox(height: 24),
+                    const VersionLabel(),
                   ],
                 ),
               ),
