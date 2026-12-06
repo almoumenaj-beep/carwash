@@ -240,6 +240,7 @@ server {
 
     # The web app is rebuilt on updates, so the browser must always check for a newer copy.
     location /app/ {
+        index index.html;
         add_header Cache-Control "no-cache" always;
         try_files \$uri \$uri/ /index.php?\$query_string;
     }

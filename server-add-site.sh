@@ -14,7 +14,9 @@
 #   - a backup of the existing Nginx and PHP-FPM settings in /root/backup-before-SITE-<time>.tar.gz
 #
 # Run it once as root:
-#   sudo bash server-add-site.sh labspark.io you@example.com
+#   sudo bash server-add-site.sh labspark.io [you@example.com]
+#
+# The email is optional: without it the certificate uses the account the other sites already registered.
 #
 # The domain must already reach this server (through Cloudflare when the firewall only lets Cloudflare in).
 # Running it again is safe: it only fills in what is missing, so it can retry the HTTPS step.
@@ -74,7 +76,6 @@ random_text() { openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c "$1"; }
 preflight() {
   [ "$(id -u)" -eq 0 ] || die "Run this script as root: sudo bash server-add-site.sh domain email"
   [ -n "$DOMAIN" ] || die "A domain is needed: sudo bash server-add-site.sh your-domain.com you@example.com"
-  [ -n "$EMAIL" ] || die "An email is needed for the HTTPS certificate."
   [[ "$SITE" =~ ^[a-z][a-z0-9_-]{1,30}$ ]] || die "SITE must be lowercase letters, digits, - or _ (got '$SITE')."
 
   for command_name in nginx mysql composer git certbot openssl; do
@@ -224,6 +225,11 @@ POOL
   fi
   # A graceful reload: the other sites keep answering while the workers are replaced one by one.
   systemctl reload "php$PHP_VERSION-fpm"
+  local waited=0
+  while [ ! -S "$SOCKET" ] && [ "$waited" -lt 20 ]; do
+    sleep 0.5
+    waited=$((waited + 1))
+  done
   [ -S "$SOCKET" ] || die "The pool started but $SOCKET did not appear."
 }
 
@@ -263,6 +269,7 @@ server {
 
     # The web app is rebuilt on updates, so the browser must always check for a newer copy.
     location /app/ {
+        index index.html;
         add_header Cache-Control "no-cache" always;
         try_files \$uri \$uri/ /index.php?\$query_string;
     }
@@ -294,7 +301,11 @@ enable_https() {
   local domains=(-d "$DOMAIN")
   grep -q "www.$DOMAIN" "$NGINX_FILE" && domains+=(-d "www.$DOMAIN")
 
-  if certbot --nginx "${domains[@]}" -m "$EMAIL" --agree-tos --no-eff-email --redirect --non-interactive; then
+  # Without an email, certbot uses the account the other sites already registered.
+  local contact=()
+  [ -z "$EMAIL" ] || contact=(-m "$EMAIL")
+
+  if certbot --nginx "${domains[@]}" "${contact[@]}" --agree-tos --no-eff-email --redirect --non-interactive; then
     HTTPS_DONE=yes
   else
     warn "The certificate could not be issued (is the domain active and does it reach this server?). Run this script again later."
