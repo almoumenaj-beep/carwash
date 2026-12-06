@@ -26,22 +26,34 @@ main() {
   local STATE_DIR="${STATE_DIR:-/var/lib/carwash}"
   local FLUTTER_DIR="${FLUTTER_DIR:-/opt/flutter}"
   local COMPOSER_BIN="${COMPOSER_BIN:-/usr/local/bin/composer}"
+  # The user that owns the code. On a server shared with other sites it is the site's own user, and the job can
+  # run as that user directly (no root); PHP-FPM is then not reloaded, since the other sites share it.
+  local WEB_USER="${WEB_USER:-www-data}"
+  local RELOAD_FPM="${RELOAD_FPM:-1}"
   local FORCE_WEB=0
   [ "${1:-}" = "--web" ] && FORCE_WEB=1
 
   log() { printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"; }
 
   as_www() {
-    runuser -u www-data -- env HOME="$STATE_DIR" COMPOSER_HOME="$STATE_DIR/composer" \
-      PATH="$FLUTTER_DIR/bin:/usr/local/bin:/usr/bin:/bin" "$@"
+    if [ "$(id -u)" -eq 0 ]; then
+      runuser -u "$WEB_USER" -- env HOME="$STATE_DIR" COMPOSER_HOME="$STATE_DIR/composer" \
+        PATH="$FLUTTER_DIR/bin:/usr/local/bin:/usr/bin:/bin" "$@"
+    else
+      env HOME="$STATE_DIR" COMPOSER_HOME="$STATE_DIR/composer" \
+        PATH="$FLUTTER_DIR/bin:/usr/local/bin:/usr/bin:/bin" "$@"
+    fi
   }
   artisan() { (cd "$APP_DIR" && as_www "php$PHP_VERSION" artisan "$@"); }
   git_() { as_www git -C "$APP_DIR" "$@"; }
 
-  [ "$(id -u)" -eq 0 ] || { echo "Run as root: sudo bash server-update.sh" >&2; return 1; }
+  if [ "$(id -u)" -ne 0 ] && [ "$(id -un)" != "$WEB_USER" ]; then
+    echo "Run as root or as $WEB_USER: sudo bash server-update.sh" >&2
+    return 1
+  fi
   [ -d "$APP_DIR/.git" ] || { echo "No CarWash checkout in $APP_DIR" >&2; return 1; }
   mkdir -p "$STATE_DIR"
-  chown www-data:www-data "$STATE_DIR"
+  [ "$(id -u)" -ne 0 ] || chown "$WEB_USER:$WEB_USER" "$STATE_DIR"
 
   # One update at a time: the cron job starts a new one every two minutes, and a web build can take longer.
   exec 9>"$STATE_DIR/update.lock"
@@ -94,7 +106,9 @@ main() {
   fi
 
   # The web app: when something of it changed, when asked, or when it has never been built.
-  if [ "$FORCE_WEB" -eq 1 ] || echo "$changed" | grep -qE '^mobile/(lib|web|assets|pubspec\.)' || [ ! -f "$APP_DIR/public/app/index.html" ]; then
+  if [ "$FORCE_WEB" -eq 1 ] || echo "$changed" | grep -qE '^mobile/(lib|web|assets|pubspec\.)'; then
+    build_web_app
+  elif [ ! -f "$APP_DIR/public/app/index.html" ] && [ -x "$FLUTTER_DIR/bin/flutter" ]; then
     build_web_app
   fi
 
@@ -109,6 +123,12 @@ refresh_caches() {
   artisan config:cache >/dev/null 2>&1
   artisan route:cache >/dev/null 2>&1
   artisan view:cache >/dev/null 2>&1
+  reload_php
+}
+
+# Opcache re-reads changed files on its own; the reload only speeds that up, so it is skipped on shared servers.
+reload_php() {
+  [ "$RELOAD_FPM" = "1" ] && [ "$(id -u)" -eq 0 ] || return 0
   systemctl reload "php$PHP_VERSION-fpm" >/dev/null 2>&1 || true
 }
 
@@ -129,7 +149,7 @@ update_code() {
   artisan config:cache >/dev/null || return 1
   artisan route:cache >/dev/null || return 1
   artisan view:cache >/dev/null || return 1
-  systemctl reload "php$PHP_VERSION-fpm" >/dev/null 2>&1 || true
+  reload_php
 
   return 0
 }
