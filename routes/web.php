@@ -3,13 +3,8 @@
 use App\Http\Controllers\CustomerPageController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
-Route::get('/test', function () {
-    return view('test');
-});
+// The address of the car wash itself is its management app.
+Route::redirect('/', '/app/index.html');
 
 // The car wash's public customer page: services and prices, offers, and booking a visit.
 Route::get('/w/{tenant:slug}', [CustomerPageController::class, 'show'])->name('customer.page');
