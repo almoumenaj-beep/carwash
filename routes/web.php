@@ -4,7 +4,7 @@ use App\Http\Controllers\CustomerPageController;
 use Illuminate\Support\Facades\Route;
 
 // The address of the car wash itself is its management app.
-Route::redirect('/', '/app/index.html');
+Route::redirect('/', '/app/');
 
 // The car wash's public customer page: services and prices, offers, and booking a visit.
 Route::get('/w/{tenant:slug}', [CustomerPageController::class, 'show'])->name('customer.page');
@@ -14,4 +14,4 @@ Route::post('/w/{tenant:slug}/bookings', [CustomerPageController::class, 'book']
     ->name('customer.book');
 
 // The web app is built from mobile/ into public/app, and its routes live after the # in the address.
-Route::redirect('/app', '/app/index.html');
+Route::redirect('/app', '/app/');
