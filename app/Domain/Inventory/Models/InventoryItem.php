@@ -2,6 +2,7 @@
 
 namespace App\Domain\Inventory\Models;
 
+use App\Domain\Expenses\Models\ExpenseCategory;
 use App\Domain\Platform\Tenancy\BelongsToTenant;
 use Database\Factories\InventoryItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -9,12 +10,14 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A material kept in stock, e.g. "Car shampoo" counted in litres.
+ * A material kept in stock, e.g. "Car shampoo" counted in litres. What is spent buying it goes to its
+ * expense category.
  */
-#[Fillable(['name', 'unit', 'unit_cost', 'min_stock_milli', 'is_active'])]
+#[Fillable(['name', 'unit', 'expense_category_id', 'unit_cost', 'min_stock_milli', 'is_active'])]
 #[UseFactory(InventoryItemFactory::class)]
 class InventoryItem extends Model
 {
@@ -44,6 +47,14 @@ class InventoryItem extends Model
             'min_stock_milli' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * @return BelongsTo<ExpenseCategory, $this>
+     */
+    public function expenseCategory(): BelongsTo
+    {
+        return $this->belongsTo(ExpenseCategory::class);
     }
 
     /**

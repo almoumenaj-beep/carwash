@@ -11,7 +11,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * Records materials received at a branch: decimal quantities of each material's unit, costs per unit in
- * minor units, and how the purchase was paid (left out when it is owed to the supplier).
+ * minor units, and how the purchase was paid (left out when it is owed to the supplier). Each material is
+ * costed to its own expense category; `expense_category_id` only covers materials that have none.
  */
 class StorePurchaseRequest extends FormRequest
 {
@@ -38,7 +39,7 @@ class StorePurchaseRequest extends FormRequest
         return [
             'branch_id' => ['required', 'uuid', Rule::exists('branches', 'id')->where('tenant_id', $tenantId)->whereNull('deleted_at')],
             'supplier_id' => ['nullable', 'uuid', Rule::exists('suppliers', 'id')->where('tenant_id', $tenantId)],
-            'expense_category_id' => ['required', 'uuid', Rule::exists('expense_categories', 'id')->where('tenant_id', $tenantId)->where('is_active', true)],
+            'expense_category_id' => ['nullable', 'uuid', Rule::exists('expense_categories', 'id')->where('tenant_id', $tenantId)->where('is_active', true)],
             'payment_method' => ['nullable', Rule::enum(ExpensePaymentMethod::class)],
             'purchased_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'note' => ['nullable', 'string', 'max:255'],

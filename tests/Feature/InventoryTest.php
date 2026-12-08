@@ -98,6 +98,37 @@ class InventoryTest extends TestCase
         $this->assertSame($this->supplier->id, $expense->supplier_id);
     }
 
+    public function test_a_purchase_is_costed_to_each_materials_category_without_asking_for_one(): void
+    {
+        $tools = $this->inTenant(fn () => ExpenseCategory::factory()->create(['name' => 'Tools']));
+        Sanctum::actingAs($this->owner);
+        $this->patchJson("/api/v1/inventory/items/{$this->towels->id}", ['expense_category_id' => $tools->id])
+            ->assertOk()
+            ->assertJsonPath('data.expense_category_id', $tools->id);
+        $this->patchJson("/api/v1/inventory/items/{$this->shampoo->id}", ['expense_category_id' => $this->supplies->id])->assertOk();
+
+        $purchaseId = $this->purchase(['expense_category_id' => null, 'payment_method' => 'cash'])
+            ->assertCreated()
+            ->assertJsonPath('data.is_paid', true)
+            ->json('data.id');
+
+        $expenses = $this->inTenant(fn () => Expense::query()->pluck('amount', 'expense_category_id'));
+        $this->assertEquals([$this->supplies->id => 12500, $tools->id => 5000], $expenses->all());
+
+        Sanctum::actingAs($this->owner);
+        $this->postJson("/api/v1/inventory/purchases/{$purchaseId}/cancel")->assertOk();
+        $this->assertSame(0, $this->inTenant(fn () => Expense::query()->count()));
+    }
+
+    public function test_a_material_without_a_category_is_costed_to_the_materials_category(): void
+    {
+        $this->purchase(['expense_category_id' => null])->assertCreated();
+
+        $expense = $this->inTenant(fn () => Expense::query()->sole());
+        $this->assertSame($this->supplies->id, $expense->expense_category_id);
+        $this->assertSame(17500, $expense->amount);
+    }
+
     public function test_starting_a_wash_uses_up_its_materials_once(): void
     {
         $this->purchase()->assertCreated();

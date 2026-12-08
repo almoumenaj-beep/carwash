@@ -919,7 +919,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addAtLeastOneMaterial => 'أضف مادة واحدة على الأقل.';
 
   @override
-  String get purchaseCategoryHint => 'تُسجَّل المشتريات أيضاً كمصروف في هذا التصنيف.';
+  String get purchaseCategoryHint => 'تُسجَّل مشتريات هذه المادة كمصروف في هذا التصنيف.';
 
   @override
   String get serviceMaterials => 'المواد المستهلكة';

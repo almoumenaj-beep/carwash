@@ -10,7 +10,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../home/presentation/app_shell.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/me.dart';
-import '../../expenses/domain/expense.dart' show apiDate;
+import '../../expenses/data/expenses_repository.dart';
+import '../../expenses/domain/expense.dart' show ExpenseCategory, apiDate;
 import '../../expenses/presentation/expense_widgets.dart';
 import '../data/inventory_repository.dart';
 import '../domain/inventory.dart';
@@ -555,7 +556,15 @@ class _ItemDialogState extends ConsumerState<_ItemDialog> {
   late final _unit = TextEditingController(text: widget.item?.unit);
   late final _minStock = TextEditingController(text: widget.item == null ? '' : formatQuantity(widget.item!.minStock));
   late bool _active = widget.item?.isActive ?? true;
+  late String? _categoryId = widget.item?.expenseCategoryId;
   String? _error;
+
+  /// The chosen category; a new material starts in the materials category.
+  String? _category(List<ExpenseCategory> categories) =>
+      _categoryId ?? (widget.item == null ? materialsCategory(categories)?.id : null);
+
+  List<ExpenseCategory> get _categories =>
+      ref.read(expenseCategoriesProvider).value?.where((category) => category.isActive).toList() ?? [];
 
   @override
   void dispose() {
@@ -577,6 +586,7 @@ class _ItemDialogState extends ConsumerState<_ItemDialog> {
         'name': _name.text.trim(),
         'unit': _unit.text.trim(),
         'min_stock': minStock,
+        'expense_category_id': ?_category(_categories),
         'is_active': _active,
       });
       if (mounted) {
@@ -593,6 +603,9 @@ class _ItemDialogState extends ConsumerState<_ItemDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
+    final categories =
+        ref.watch(expenseCategoriesProvider).value?.where((category) => category.isActive).toList() ?? [];
+
     return AlertDialog(
       title: Text(widget.item == null ? l10n.addMaterial : widget.item!.name),
       content: SingleChildScrollView(
@@ -608,6 +621,12 @@ class _ItemDialogState extends ConsumerState<_ItemDialog> {
             TextField(
               controller: _unit,
               decoration: InputDecoration(labelText: l10n.unitField, hintText: l10n.unitHint),
+            ),
+            const SizedBox(height: 12),
+            MaterialCategoryField(
+              categories: categories,
+              value: _category(categories),
+              onChanged: (id) => setState(() => _categoryId = id),
             ),
             const SizedBox(height: 12),
             TextField(

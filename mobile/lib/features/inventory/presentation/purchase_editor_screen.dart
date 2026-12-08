@@ -86,7 +86,6 @@ class _PurchaseFormState extends ConsumerState<_PurchaseForm> {
   String? _lineError;
   final _note = TextEditingController();
   String? _supplierId;
-  late String? _categoryId = materialsCategory(widget.categories)?.id ?? widget.categories.firstOrNull?.id;
 
   /// Suppliers added from this form, until the list reloads with them.
   final List<Supplier> _addedSuppliers = [];
@@ -113,7 +112,7 @@ class _PurchaseFormState extends ConsumerState<_PurchaseForm> {
   /// Adds a supplier by name and phone, and chooses it.
   Future<void> _newSupplier() async {
     final l10n = AppLocalizations.of(context);
-    final answer = await showDialog<(String, String)>(
+    final answer = await showDialog<(String, String, String?)>(
       context: context,
       builder: (_) => _QuickAddDialog(title: l10n.addSupplier, secondLabel: l10n.phoneField, secondRequired: false),
     );
@@ -148,9 +147,14 @@ class _PurchaseFormState extends ConsumerState<_PurchaseForm> {
   /// Adds a material bought for the first time, and chooses it.
   Future<void> _newMaterial() async {
     final l10n = AppLocalizations.of(context);
-    final answer = await showDialog<(String, String)>(
+    final answer = await showDialog<(String, String, String?)>(
       context: context,
-      builder: (_) => _QuickAddDialog(title: l10n.addMaterial, secondLabel: l10n.unitField, secondHint: l10n.unitHint),
+      builder: (_) => _QuickAddDialog(
+        title: l10n.addMaterial,
+        secondLabel: l10n.unitField,
+        secondHint: l10n.unitHint,
+        categories: widget.categories,
+      ),
     );
     if (!mounted) {
       return;
@@ -164,6 +168,7 @@ class _PurchaseFormState extends ConsumerState<_PurchaseForm> {
       final item = await ref.read(inventoryRepositoryProvider).saveItem(null, {
         'name': answer.$1,
         'unit': answer.$2,
+        'expense_category_id': ?answer.$3,
         'is_active': true,
       });
       ref.invalidate(inventoryItemsProvider);
@@ -227,7 +232,7 @@ class _PurchaseFormState extends ConsumerState<_PurchaseForm> {
     if (entering && !_addLine()) {
       return;
     }
-    if (_lines.isEmpty || _categoryId == null) {
+    if (_lines.isEmpty) {
       setState(() => _error = l10n.addAtLeastOneMaterial);
       return;
     }
@@ -241,7 +246,6 @@ class _PurchaseFormState extends ConsumerState<_PurchaseForm> {
       await ref.read(inventoryRepositoryProvider).recordPurchase({
         'branch_id': widget.branchId,
         'supplier_id': _supplierId,
-        'expense_category_id': _categoryId,
         'payment_method': _method?.apiValue,
         if (note.isNotEmpty) 'note': note,
         'lines': [
@@ -427,16 +431,6 @@ class _PurchaseFormState extends ConsumerState<_PurchaseForm> {
             ],
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _categoryId,
-            decoration: InputDecoration(labelText: l10n.expenseCategory, helperText: l10n.purchaseCategoryHint),
-            items: [
-              for (final category in widget.categories)
-                DropdownMenuItem(value: category.id, child: Text(category.name)),
-            ],
-            onChanged: (id) => setState(() => _categoryId = id),
-          ),
-          const SizedBox(height: 12),
           TextField(
             controller: _note,
             decoration: InputDecoration(labelText: l10n.notesField),
@@ -467,14 +461,22 @@ class _PurchaseFormState extends ConsumerState<_PurchaseForm> {
   }
 }
 
-/// Asks for a name and one more detail, without leaving the purchase; pops with both, trimmed.
+/// Asks for a name and one more detail, without leaving the purchase, and the expense category when [categories] is
+/// given; pops with them, trimmed.
 class _QuickAddDialog extends StatefulWidget {
-  const _QuickAddDialog({required this.title, required this.secondLabel, this.secondHint, this.secondRequired = true});
+  const _QuickAddDialog({
+    required this.title,
+    required this.secondLabel,
+    this.secondHint,
+    this.secondRequired = true,
+    this.categories,
+  });
 
   final String title;
   final String secondLabel;
   final String? secondHint;
   final bool secondRequired;
+  final List<ExpenseCategory>? categories;
 
   @override
   State<_QuickAddDialog> createState() => _QuickAddDialogState();
@@ -483,6 +485,7 @@ class _QuickAddDialog extends StatefulWidget {
 class _QuickAddDialogState extends State<_QuickAddDialog> {
   final _name = TextEditingController();
   final _second = TextEditingController();
+  late String? _categoryId = widget.categories == null ? null : materialsCategory(widget.categories!)?.id;
   bool _missing = false;
 
   @override
@@ -499,7 +502,7 @@ class _QuickAddDialogState extends State<_QuickAddDialog> {
       setState(() => _missing = true);
       return;
     }
-    Navigator.of(context).pop((name, second));
+    Navigator.of(context).pop((name, second, _categoryId));
   }
 
   @override
@@ -521,6 +524,14 @@ class _QuickAddDialogState extends State<_QuickAddDialog> {
             controller: _second,
             decoration: InputDecoration(labelText: widget.secondLabel, hintText: widget.secondHint),
           ),
+          if (widget.categories != null) ...[
+            const SizedBox(height: 12),
+            MaterialCategoryField(
+              categories: widget.categories!,
+              value: _categoryId,
+              onChanged: (id) => setState(() => _categoryId = id),
+            ),
+          ],
           if (_missing)
             Padding(
               padding: const EdgeInsets.only(top: 8),

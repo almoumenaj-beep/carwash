@@ -482,7 +482,7 @@
   "quantityField": "Quantity",
   "unitPriceField": "Price per unit",
   "addAtLeastOneMaterial": "Add at least one material.",
-  "purchaseCategoryHint": "The purchase is also recorded as an expense in this category.",
+  "purchaseCategoryHint": "Buying this material is recorded as an expense in this category.",
   "serviceMaterials": "Materials used",
   "serviceMaterialsHint": "What one sale of this service uses. It is taken from the branch's stock when the wash starts.",
   "expensesTitle": "Expenses",

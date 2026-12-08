@@ -270,7 +270,7 @@
   "quantityField": "الكمية",
   "unitPriceField": "سعر الوحدة",
   "addAtLeastOneMaterial": "أضف مادة واحدة على الأقل.",
-  "purchaseCategoryHint": "تُسجَّل المشتريات أيضاً كمصروف في هذا التصنيف.",
+  "purchaseCategoryHint": "تُسجَّل مشتريات هذه المادة كمصروف في هذا التصنيف.",
   "serviceMaterials": "المواد المستهلكة",
   "serviceMaterialsHint": "ما تستهلكه الخدمة في كل مرة، ويُخصم من مخزون الفرع عند بدء الغسيل.",
   "expensesTitle": "المصروفات",

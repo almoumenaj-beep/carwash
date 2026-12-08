@@ -1715,7 +1715,7 @@ abstract class AppLocalizations {
   /// No description provided for @purchaseCategoryHint.
   ///
   /// In en, this message translates to:
-  /// **'The purchase is also recorded as an expense in this category.'**
+  /// **'Buying this material is recorded as an expense in this category.'**
   String get purchaseCategoryHint;
 
   /// No description provided for @serviceMaterials.

@@ -59,11 +59,11 @@ class Expense extends Model
     }
 
     /**
-     * @return HasOne<Purchase, $this>
+     * @return BelongsTo<Purchase, $this>
      */
-    public function purchase(): HasOne
+    public function purchase(): BelongsTo
     {
-        return $this->hasOne(Purchase::class);
+        return $this->belongsTo(Purchase::class);
     }
 
     /**

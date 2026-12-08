@@ -232,6 +232,7 @@ class InventoryController extends Controller
             'id' => $item->id,
             'name' => $item->name,
             'unit' => $item->unit,
+            'expense_category_id' => $item->expense_category_id,
             'unit_cost' => $item->unit_cost,
             'min_stock' => Quantity::fromMilli($item->min_stock_milli),
             'quantity' => Quantity::fromMilli($quantityMilli),

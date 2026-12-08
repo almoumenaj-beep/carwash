@@ -908,7 +908,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addAtLeastOneMaterial => 'Add at least one material.';
 
   @override
-  String get purchaseCategoryHint => 'The purchase is also recorded as an expense in this category.';
+  String get purchaseCategoryHint => 'Buying this material is recorded as an expense in this category.';
 
   @override
   String get serviceMaterials => 'Materials used';

@@ -4,6 +4,7 @@ class InventoryItem {
     required this.id,
     required this.name,
     required this.unit,
+    this.expenseCategoryId,
     required this.unitCost,
     required this.minStock,
     required this.quantity,
@@ -15,6 +16,7 @@ class InventoryItem {
     id: json['id'] as String,
     name: json['name'] as String,
     unit: json['unit'] as String,
+    expenseCategoryId: json['expense_category_id'] as String?,
     unitCost: json['unit_cost'] as int,
     minStock: (json['min_stock'] as num).toDouble(),
     quantity: (json['quantity'] as num).toDouble(),
@@ -27,6 +29,9 @@ class InventoryItem {
 
   /// E.g. "L", "kg", "pc".
   final String unit;
+
+  /// The expense category buying it is recorded under.
+  final String? expenseCategoryId;
 
   /// The last purchase price per unit, in minor units.
   final int unitCost;

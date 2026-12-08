@@ -49,11 +49,18 @@ class Purchase extends Model
     }
 
     /**
-     * @return BelongsTo<Expense, $this>
+     * The money side: one expense per expense category of the materials bought.
+     *
+     * @return HasMany<Expense, $this>
      */
-    public function expense(): BelongsTo
+    public function expenses(): HasMany
     {
-        return $this->belongsTo(Expense::class);
+        return $this->hasMany(Expense::class);
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->expenses->isNotEmpty() && $this->expenses->every(fn (Expense $expense) => $expense->isPaid());
     }
 
     public function isCancelled(): bool

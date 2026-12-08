@@ -29,6 +29,32 @@ ExpenseCategory? materialsCategory(List<ExpenseCategory> categories) =>
 
 bool isMaterialsCategory(String name) => name.contains('مواد') || name.toLowerCase().contains('suppl');
 
+/// Chooses the expense category a material is costed to whenever it is bought.
+class MaterialCategoryField extends StatelessWidget {
+  const MaterialCategoryField({super.key, required this.categories, required this.value, required this.onChanged});
+
+  final List<ExpenseCategory> categories;
+  final String? value;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final selected = categories.any((category) => category.id == value) ? value : null;
+
+    return DropdownButtonFormField<String>(
+      key: ValueKey((categories.length, selected)),
+      initialValue: selected,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: l10n.expenseCategory, helperText: l10n.purchaseCategoryHint, helperMaxLines: 2),
+      items: [
+        for (final category in categories) DropdownMenuItem(value: category.id, child: Text(category.name)),
+      ],
+      onChanged: onChanged,
+    );
+  }
+}
+
 /// The message to show for a failed change: the first field error, or the general one.
 String changeError(BuildContext context, Object error, StackTrace stackTrace) {
   final problem = ApiProblem.from(error, stackTrace);

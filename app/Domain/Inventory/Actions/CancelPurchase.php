@@ -32,7 +32,7 @@ class CancelPurchase
     public function handle(User $actor, Purchase $purchase): Purchase
     {
         return DB::transaction(function () use ($actor, $purchase): Purchase {
-            $purchase = Purchase::query()->with(['lines', 'expense.cashShift'])->lockForUpdate()->findOrFail($purchase->id);
+            $purchase = Purchase::query()->with(['lines', 'expenses.cashShift'])->lockForUpdate()->findOrFail($purchase->id);
 
             if ($purchase->isCancelled()) {
                 throw ValidationException::withMessages(['purchase' => __('This purchase was already cancelled.')]);
@@ -42,11 +42,11 @@ class CancelPurchase
                 $this->takeBack($actor, $purchase, $line);
             }
 
-            if ($purchase->expense !== null) {
-                $this->deleteExpense->remove($actor, $purchase->expense);
+            foreach ($purchase->expenses as $expense) {
+                $this->deleteExpense->remove($actor, $expense);
             }
 
-            $purchase->forceFill(['cancelled_at' => now(), 'cancelled_by' => $actor->id, 'expense_id' => null])->save();
+            $purchase->forceFill(['cancelled_at' => now(), 'cancelled_by' => $actor->id])->save();
 
             $this->auditTrail->record('purchase.cancelled', $purchase, $actor, 'Purchase cancelled', ['total' => $purchase->total]);
 
