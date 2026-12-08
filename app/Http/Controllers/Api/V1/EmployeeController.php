@@ -7,11 +7,14 @@ use App\Domain\Expenses\Models\Expense;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Platform\Audit\AuditTrail;
 use App\Domain\Staff\Actions\RecordDailyWage;
+use App\Domain\Staff\Actions\RecordOwedWage;
 use App\Domain\Staff\Enums\CommissionType;
 use App\Domain\Staff\Enums\SalaryType;
 use App\Domain\Staff\Models\EmployeeProfile;
+use App\Domain\Staff\Models\OwedWage;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -56,6 +59,12 @@ class EmployeeController extends Controller
             ->groupBy('employee_id')
             ->selectRaw('SUM(amount) as total, employee_id')
             ->pluck('total', 'employee_id');
+        $owedWages = OwedWage::query()
+            ->whereIn('user_id', $ids)
+            ->whereBetween('worked_on', [$today->copy()->startOfMonth()->toDateString(), $today->copy()->endOfMonth()->toDateString()])
+            ->groupBy('user_id')
+            ->selectRaw('SUM(amount) as total, user_id')
+            ->pluck('total', 'user_id');
 
         return response()->json(['data' => $staff->map(fn (User $member) => [
             'id' => $member->id,
@@ -66,6 +75,7 @@ class EmployeeController extends Controller
             'commission_type' => $profiles->get($member->id)?->commission_type ?? CommissionType::None,
             'commission_value' => $profiles->get($member->id)?->commission_value ?? 0,
             'daily_wages_this_month' => (int) ($dailyWages[$member->id] ?? 0),
+            'owed_wages_this_month' => (int) ($owedWages[$member->id] ?? 0),
         ])]);
     }
 
@@ -104,21 +114,72 @@ class EmployeeController extends Controller
      * Pays a daily-paid staff member for a day: records the money out as a wages expense linked to them.
      * The amount is whatever was agreed that day.
      */
-    public function recordDailyWage(Request $request, User $user, RecordDailyWage $recordDailyWage): JsonResponse
+    /**
+     * Records a day's wage: paid now (an expense out of the drawer or account), or owed and paid with the month's payroll.
+     */
+    public function recordDailyWage(Request $request, User $user, RecordDailyWage $recordDailyWage, RecordOwedWage $recordOwedWage): JsonResponse
     {
         Gate::authorize(Permission::EmployeesManage->value);
         abort_unless($user->tenant_id === $request->user()->tenant_id, 404);
 
         $validated = $request->validate([
-            'branch_id' => ['required', 'uuid'],
+            'paid' => ['sometimes', 'boolean'],
+            'branch_id' => ['required_unless:paid,false', 'nullable', 'uuid'],
             'amount' => ['required', 'integer', 'between:1,100000000'],
             'spent_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'payment_method' => ['nullable', Rule::enum(ExpensePaymentMethod::class)],
             'expense_category_id' => ['nullable', 'uuid'],
         ]);
 
+        if (! $request->boolean('paid', true)) {
+            $wage = $recordOwedWage->handle($request->user(), $user, $validated);
+
+            return response()->json(['data' => ['owed_wage_id' => $wage->id, 'amount' => $wage->amount, 'paid' => false]], 201);
+        }
+
+        unset($validated['paid']);
         $expense = DB::transaction(fn () => $recordDailyWage->handle($request->user(), $user, $validated));
 
-        return response()->json(['data' => ['expense_id' => $expense->id, 'amount' => $expense->amount]], 201);
+        return response()->json(['data' => ['expense_id' => $expense->id, 'amount' => $expense->amount, 'paid' => true]], 201);
+    }
+
+    /**
+     * The daily wages owed to a staff member this month, newest first, to check or take back a mistake.
+     */
+    public function owedWages(Request $request, User $user): JsonResponse
+    {
+        Gate::authorize(Permission::EmployeesView->value);
+        abort_unless($user->tenant_id === $request->user()->tenant_id, 404);
+
+        $today = now($request->user()->tenant->timezone);
+        $wages = OwedWage::query()
+            ->where('user_id', $user->id)
+            ->whereBetween('worked_on', [$today->copy()->startOfMonth()->toDateString(), $today->copy()->endOfMonth()->toDateString()])
+            ->orderByDesc('worked_on')
+            ->orderByDesc('created_at')
+            ->get();
+
+        return response()->json(['data' => $wages->map(fn (OwedWage $wage) => [
+            'id' => $wage->id,
+            'worked_on' => $wage->worked_on->toDateString(),
+            'amount' => $wage->amount,
+        ])->values()]);
+    }
+
+    /**
+     * Takes back a daily wage recorded as owed by mistake, while its month is still unpaid.
+     */
+    public function destroyOwedWage(Request $request, OwedWage $owedWage): JsonResponse
+    {
+        Gate::authorize(Permission::EmployeesManage->value);
+
+        RecordOwedWage::ensureMonthOpen(CarbonImmutable::parse($owedWage->worked_on));
+        $owedWage->delete();
+        $this->auditTrail->record('employee.daily_wage_owed_removed', $owedWage, $request->user(), 'Owed daily wage removed', [
+            'employee_id' => $owedWage->user_id,
+            'amount' => $owedWage->amount,
+        ]);
+
+        return response()->json(null, 204);
     }
 }

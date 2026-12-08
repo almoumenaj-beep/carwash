@@ -2462,6 +2462,42 @@ abstract class AppLocalizations {
   /// **'Daily wage recorded'**
   String get dailyWageRecorded;
 
+  /// No description provided for @dailyWagesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed this month: {owed} · paid: {paid}'**
+  String dailyWagesSummary(String owed, String paid);
+
+  /// No description provided for @recordDailyWageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a daily wage'**
+  String get recordDailyWageTitle;
+
+  /// No description provided for @dailyWageOwedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with the month\'s payroll'**
+  String get dailyWageOwedButton;
+
+  /// No description provided for @dailyWagePaidButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid now'**
+  String get dailyWagePaidButton;
+
+  /// No description provided for @owedWagesThisMonthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily wages owed this month'**
+  String get owedWagesThisMonthTitle;
+
+  /// No description provided for @dailyWageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Record daily wages with the wage button next to the employee\'s name.'**
+  String get dailyWageHint;
+
   /// No description provided for @monthlySalaryField.
   ///
   /// In en, this message translates to:

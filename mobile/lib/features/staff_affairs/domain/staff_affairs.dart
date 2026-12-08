@@ -35,6 +35,7 @@ class Employee {
     required this.commissionType,
     required this.commissionValue,
     required this.dailyWagesThisMonth,
+    this.owedWagesThisMonth = 0,
   });
 
   factory Employee.fromJson(Map<String, dynamic> json) => Employee(
@@ -46,6 +47,7 @@ class Employee {
     commissionType: CommissionType.fromApi(json['commission_type'] as String),
     commissionValue: json['commission_value'] as int,
     dailyWagesThisMonth: json['daily_wages_this_month'] as int? ?? 0,
+    owedWagesThisMonth: json['owed_wages_this_month'] as int? ?? 0,
   );
 
   final String id;
@@ -60,8 +62,27 @@ class Employee {
   /// Minor units per car, or basis points of the car's value.
   final int commissionValue;
 
-  /// What daily wages were recorded for them this month; minor units.
+  /// What daily wages were paid to them on the day this month; minor units.
   final int dailyWagesThisMonth;
+
+  /// What daily wages they earned this month and are owed with its payroll; minor units.
+  final int owedWagesThisMonth;
+}
+
+/// A day's wage earned but not paid yet; it is paid with the month's payroll.
+class OwedWage {
+  const OwedWage({required this.id, required this.workedOn, required this.amount});
+
+  factory OwedWage.fromJson(Map<String, dynamic> json) =>
+      OwedWage(id: json['id'] as String, workedOn: json['worked_on'] as String, amount: json['amount'] as int);
+
+  final String id;
+
+  /// The day worked, as YYYY-MM-DD.
+  final String workedOn;
+
+  /// Minor units.
+  final int amount;
 }
 
 /// A month's pay, drafted until paid.

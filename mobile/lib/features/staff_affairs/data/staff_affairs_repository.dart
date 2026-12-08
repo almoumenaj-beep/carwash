@@ -13,6 +13,11 @@ final employeesProvider = FutureProvider.autoDispose<List<Employee>>(
   (ref) => ref.watch(staffAffairsRepositoryProvider).employees(),
 );
 
+/// This month's owed daily wages of a staff member, newest first.
+final owedWagesProvider = FutureProvider.autoDispose.family<List<OwedWage>, String>(
+  (ref, userId) => ref.watch(staffAffairsRepositoryProvider).owedWages(userId),
+);
+
 final payrollRunsProvider = FutureProvider.autoDispose<List<PayrollRun>>(
   (ref) => ref.watch(staffAffairsRepositoryProvider).payrollRuns(),
 );
@@ -47,19 +52,36 @@ class StaffAffairsRepository {
     );
   }
 
-  /// Pays a daily wage: records it as a wages expense linked to the employee.
+  /// Records a day's wage: paid now (a wages expense linked to the employee, needing [branchId] and
+  /// [paymentMethod]), or owed and paid with the month's payroll.
   Future<void> recordDailyWage(
     String userId, {
     required int amount,
-    required String branchId,
-    required String paymentMethod,
+    required bool paid,
+    String? branchId,
+    String? paymentMethod,
   }) async {
     await sendRequest(
       () => _dio.post<Map<String, dynamic>>(
         '/employees/$userId/daily-wages',
-        data: {'amount': amount, 'branch_id': branchId, 'payment_method': paymentMethod},
+        data: {
+          'amount': amount,
+          'paid': paid,
+          if (paid) 'branch_id': branchId,
+          if (paid) 'payment_method': paymentMethod,
+        },
       ),
     );
+  }
+
+  Future<List<OwedWage>> owedWages(String userId) async {
+    final response = await sendRequest(() => _dio.get<Map<String, dynamic>>('/employees/$userId/owed-wages'));
+    return [for (final wage in unwrapData<List>(response)) OwedWage.fromJson(wage as Map<String, dynamic>)];
+  }
+
+  /// Takes back an owed daily wage recorded by mistake.
+  Future<void> deleteOwedWage(String id) async {
+    await sendRequest(() => _dio.delete<void>('/owed-wages/$id'));
   }
 
   Future<List<PayrollRun>> payrollRuns() async {

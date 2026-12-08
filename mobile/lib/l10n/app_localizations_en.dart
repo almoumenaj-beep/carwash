@@ -1319,6 +1319,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyWageRecorded => 'Daily wage recorded';
 
   @override
+  String dailyWagesSummary(String owed, String paid) {
+    return 'Owed this month: $owed · paid: $paid';
+  }
+
+  @override
+  String get recordDailyWageTitle => 'Record a daily wage';
+
+  @override
+  String get dailyWageOwedButton => 'Pay with the month\'s payroll';
+
+  @override
+  String get dailyWagePaidButton => 'Paid now';
+
+  @override
+  String get owedWagesThisMonthTitle => 'Daily wages owed this month';
+
+  @override
+  String get dailyWageHint => 'Record daily wages with the wage button next to the employee\'s name.';
+
+  @override
   String get monthlySalaryField => 'Monthly salary';
 
   @override

@@ -715,6 +715,22 @@
   "dailyWageAmountField": "Amount",
   "recordDailyWage": "Record",
   "dailyWageRecorded": "Daily wage recorded",
+  "dailyWagesSummary": "Owed this month: {owed} · paid: {paid}",
+  "recordDailyWageTitle": "Record a daily wage",
+  "dailyWageOwedButton": "Pay with the month's payroll",
+  "dailyWagePaidButton": "Paid now",
+  "owedWagesThisMonthTitle": "Daily wages owed this month",
+  "dailyWageHint": "Record daily wages with the wage button next to the employee's name.",
+  "@dailyWagesSummary": {
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
   "monthlySalaryField": "Monthly salary",
   "commissionField": "Commission",
   "noCommissionShort": "None",

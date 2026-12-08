@@ -55,7 +55,10 @@ String commissionLabel(AppLocalizations l10n, MoneyFormat money, Employee employ
 /// The pay line under an employee's name: the monthly salary, or this month's daily wages.
 String payLabel(AppLocalizations l10n, MoneyFormat money, Employee employee) => switch (employee.salaryType) {
   SalaryType.monthly => employee.monthlySalary > 0 ? l10n.salaryLabel(money.format(employee.monthlySalary)) : '',
-  SalaryType.daily => l10n.dailyWagesThisMonth(money.format(employee.dailyWagesThisMonth)),
+  SalaryType.daily => l10n.dailyWagesSummary(
+    money.format(employee.owedWagesThisMonth),
+    money.format(employee.dailyWagesThisMonth),
+  ),
 };
 
 class _Employees extends ConsumerWidget {
@@ -83,6 +86,16 @@ class _Employees extends ConsumerWidget {
                     commissionLabel(l10n, money, employee),
                   ].where((line) => line.isNotEmpty).join(' · '),
                 ),
+                trailing: canManage
+                    ? IconButton(
+                        tooltip: l10n.recordDailyWageTitle,
+                        icon: const Icon(Icons.payments_outlined),
+                        onPressed: () => showDialog<void>(
+                          context: context,
+                          builder: (_) => _DailyWageDialog(employee: employee),
+                        ),
+                      )
+                    : null,
                 onTap: canManage
                     ? () => showDialog<void>(
                         context: context,
@@ -121,15 +134,12 @@ class _PayTermsDialogState extends ConsumerState<_PayTermsDialog> {
       CommissionType.percent => PercentFormat.format(widget.employee.commissionValue),
     },
   );
-  late final _dailyWage = TextEditingController();
-  bool _recording = false;
   String? _error;
 
   @override
   void dispose() {
     _salary.dispose();
     _value.dispose();
-    _dailyWage.dispose();
     super.dispose();
   }
 
@@ -162,50 +172,6 @@ class _PayTermsDialogState extends ConsumerState<_PayTermsDialog> {
     }
   }
 
-  /// Pays a day's wage for a daily-paid employee: asks how it was paid, then records it as a wages expense.
-  Future<void> _recordDailyWage() async {
-    final l10n = AppLocalizations.of(context);
-    final money = ref.read(moneyFormatProvider);
-    final amount = money.parse(_dailyWage.text);
-    if (amount == null) {
-      setState(() => _error = l10n.amountInvalid(money.toInput(10)));
-      return;
-    }
-    final method = await askPaymentMethod(context);
-    if (method == null || !mounted) {
-      return;
-    }
-    final branches = ref.read(sessionProvider).value?.branches ?? const <BranchSummary>[];
-    if (branches.isEmpty) {
-      setState(() => _error = l10n.noBranchAssigned);
-      return;
-    }
-    setState(() => _recording = true);
-    try {
-      await ref
-          .read(staffAffairsRepositoryProvider)
-          .recordDailyWage(
-            widget.employee.id,
-            amount: amount,
-            branchId: branches.first.id,
-            paymentMethod: method.apiValue,
-          );
-      ref.invalidate(employeesProvider);
-      _dailyWage.clear();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.dailyWageRecorded)));
-      }
-    } catch (error, stackTrace) {
-      if (mounted) {
-        setState(() => _error = changeError(context, error, stackTrace));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _recording = false);
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -234,26 +200,8 @@ class _PayTermsDialogState extends ConsumerState<_PayTermsDialog> {
                 decoration: InputDecoration(labelText: l10n.monthlySalaryField, suffixText: money.currency),
               ),
             if (_salaryType == SalaryType.daily) ...[
+              Text(l10n.dailyWageHint, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 16),
-              Text(l10n.dailyWageRecordTitle, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _dailyWage,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: InputDecoration(labelText: l10n.dailyWageAmountField, suffixText: money.currency),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton.icon(
-                    onPressed: _recording ? null : _recordDailyWage,
-                    icon: const Icon(Icons.payments_outlined),
-                    label: Text(l10n.recordDailyWage),
-                  ),
-                ],
-              ),
             ],
             Text(l10n.commissionField, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
@@ -461,5 +409,146 @@ class _PayrollState extends ConsumerState<_Payroll> {
       AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(payrollRunsProvider)),
       _ => const Center(child: CircularProgressIndicator()),
     };
+  }
+}
+
+/// Records a day's wage for a staff member, owed until the month's payroll or paid now, and lists this
+/// month's owed wages so a mistake can be taken back.
+class _DailyWageDialog extends ConsumerStatefulWidget {
+  const _DailyWageDialog({required this.employee});
+
+  final Employee employee;
+
+  @override
+  ConsumerState<_DailyWageDialog> createState() => _DailyWageDialogState();
+}
+
+class _DailyWageDialogState extends ConsumerState<_DailyWageDialog> {
+  final _amount = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _record({required bool paid}) async {
+    final l10n = AppLocalizations.of(context);
+    final money = ref.read(moneyFormatProvider);
+    final amount = money.parse(_amount.text);
+    if (amount == null || amount <= 0) {
+      setState(() => _error = l10n.amountInvalid(money.toInput(10)));
+      return;
+    }
+
+    String? method;
+    String? branchId;
+    if (paid) {
+      method = (await askPaymentMethod(context))?.apiValue;
+      if (method == null || !mounted) {
+        return;
+      }
+      branchId = ref.read(sessionProvider).value?.branches.firstOrNull?.id;
+      if (branchId == null) {
+        setState(() => _error = l10n.noBranchAssigned);
+        return;
+      }
+    }
+
+    await _change(() async {
+      await ref
+          .read(staffAffairsRepositoryProvider)
+          .recordDailyWage(widget.employee.id, amount: amount, paid: paid, branchId: branchId, paymentMethod: method);
+      _amount.clear();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.dailyWageRecorded)));
+      }
+    });
+  }
+
+  Future<void> _change(Future<void> Function() change) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await change();
+      ref.invalidate(employeesProvider);
+      ref.invalidate(owedWagesProvider(widget.employee.id));
+    } catch (error, stackTrace) {
+      if (mounted) {
+        setState(() => _error = changeError(context, error, stackTrace));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final money = ref.watch(moneyFormatProvider);
+    final theme = Theme.of(context);
+    final owed = ref.watch(owedWagesProvider(widget.employee.id)).value ?? const <OwedWage>[];
+
+    return AlertDialog(
+      title: Text('${l10n.recordDailyWageTitle} · ${widget.employee.name}'),
+      content: SizedBox(
+        width: 360,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: _amount,
+                autofocus: true,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: l10n.dailyWageAmountField, suffixText: money.currency),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _record(paid: false),
+                icon: const Icon(Icons.event_note_outlined),
+                label: Text(l10n.dailyWageOwedButton),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : () => _record(paid: true),
+                icon: const Icon(Icons.payments_outlined),
+                label: Text(l10n.dailyWagePaidButton),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+              ],
+              if (owed.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(l10n.owedWagesThisMonthTitle, style: theme.textTheme.titleSmall),
+                for (final wage in owed)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(money.format(wage.amount)),
+                    subtitle: Text(wage.workedOn, textDirection: TextDirection.ltr, textAlign: TextAlign.start),
+                    trailing: IconButton(
+                      tooltip: l10n.delete,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: _busy
+                          ? null
+                          : () => _change(() => ref.read(staffAffairsRepositoryProvider).deleteOwedWage(wage.id)),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.done))],
+    );
   }
 }

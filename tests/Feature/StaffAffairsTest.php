@@ -112,12 +112,68 @@ class StaffAffairsTest extends TestCase
 
         $expense = $this->inTenant(fn () => Expense::query()->sole());
         $this->assertSame($this->washer->id, $expense->employee_id);
-        $this->assertSame(RecordDailyWage::wagesCategory()?->id, $expense->expense_category_id);
+        $this->assertSame(RecordDailyWage::wagesCategory()->id, $expense->expense_category_id);
         $this->getJson('/api/v1/expenses')->assertJsonPath('data.0.employee.id', $this->washer->id);
 
         Sanctum::actingAs($this->cashier);
         $this->postJson("/api/v1/employees/{$this->washer->id}/daily-wages", ['branch_id' => $this->branch->id, 'amount' => 10000])
             ->assertForbidden();
+    }
+
+    public function test_owed_daily_wages_add_up_into_the_months_payroll_and_paid_ones_do_not(): void
+    {
+        $this->setPayTerms($this->washer, ['monthly_salary' => 0, 'salary_type' => 'daily', 'commission_type' => 'none', 'commission_value' => 0]);
+        $today = now($this->tenant->timezone)->toDateString();
+
+        Sanctum::actingAs($this->manager);
+        $this->postJson("/api/v1/employees/{$this->washer->id}/daily-wages", ['paid' => false, 'amount' => 8000])
+            ->assertCreated()
+            ->assertJsonPath('data.paid', false);
+        $this->postJson("/api/v1/employees/{$this->washer->id}/daily-wages", ['paid' => false, 'amount' => 7000, 'spent_on' => $today])
+            ->assertCreated();
+        $this->postJson("/api/v1/employees/{$this->washer->id}/daily-wages", ['branch_id' => $this->branch->id, 'amount' => 5000, 'payment_method' => 'cash'])
+            ->assertCreated()
+            ->assertJsonPath('data.paid', true);
+
+        $staff = collect($this->getJson('/api/v1/employees')->json('data'))->keyBy('id');
+        $this->assertSame(15000, $staff[$this->washer->id]['owed_wages_this_month']);
+        $this->assertSame(5000, $staff[$this->washer->id]['daily_wages_this_month']);
+
+        $owed = $this->getJson("/api/v1/employees/{$this->washer->id}/owed-wages")->assertOk()->assertJsonCount(2, 'data');
+        $mistake = collect($owed->json('data'))->firstWhere('amount', 7000);
+        $this->deleteJson("/api/v1/owed-wages/{$mistake['id']}")->assertNoContent();
+
+        Sanctum::actingAs($this->owner);
+        $now = now($this->tenant->timezone);
+        $run = $this->postJson('/api/v1/payroll-runs', ['year' => $now->year, 'month' => $now->month])
+            ->assertJsonPath('data.lines.0.base_salary', 8000)
+            ->assertJsonPath('data.lines.0.net', 8000);
+
+        $this->postJson("/api/v1/payroll-runs/{$run->json('data.id')}/pay", [
+            'branch_id' => $this->branch->id,
+            'expense_category_id' => $this->wages->id,
+            'payment_method' => 'bank_transfer',
+        ])->assertOk();
+
+        $this->postJson("/api/v1/employees/{$this->washer->id}/daily-wages", ['paid' => false, 'amount' => 1000])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('spent_on');
+
+        Sanctum::actingAs($this->cashier);
+        $this->postJson("/api/v1/employees/{$this->washer->id}/daily-wages", ['paid' => false, 'amount' => 1000])->assertForbidden();
+    }
+
+    public function test_daily_wages_go_to_the_wages_category_made_when_missing(): void
+    {
+        $this->inTenant(fn () => $this->wages->update(['name' => 'Supplies']));
+
+        Sanctum::actingAs($this->manager);
+        $this->postJson("/api/v1/employees/{$this->washer->id}/daily-wages", ['branch_id' => $this->branch->id, 'amount' => 5000, 'payment_method' => 'cash'])
+            ->assertCreated();
+
+        $expense = $this->inTenant(fn () => Expense::query()->with('category')->sole());
+        $this->assertNotSame($this->wages->id, $expense->expense_category_id);
+        $this->assertContains($expense->category->name, ['Wages', 'رواتب وأجور']);
     }
 
     public function test_payroll_adds_salary_and_commission_and_paying_fixes_it(): void

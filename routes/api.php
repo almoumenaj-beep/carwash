@@ -125,6 +125,8 @@ Route::prefix('v1')->name('v1.')->group(function () {
         Route::get('employees', [EmployeeController::class, 'index'])->name('employees.index');
         Route::put('employees/{user}/pay-terms', [EmployeeController::class, 'updateProfile'])->name('employees.pay-terms.update');
         Route::post('employees/{user}/daily-wages', [EmployeeController::class, 'recordDailyWage'])->name('employees.daily-wages.store');
+        Route::get('employees/{user}/owed-wages', [EmployeeController::class, 'owedWages'])->name('employees.owed-wages.index');
+        Route::delete('owed-wages/{owedWage}', [EmployeeController::class, 'destroyOwedWage'])->name('owed-wages.destroy');
         Route::get('offers', [OfferController::class, 'index'])->name('offers.index');
         Route::post('offers', [OfferController::class, 'store'])->name('offers.store');
         Route::patch('offers/{offer}', [OfferController::class, 'update'])->name('offers.update');

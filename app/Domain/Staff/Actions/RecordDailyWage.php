@@ -30,8 +30,7 @@ class RecordDailyWage
     public function handle(User $actor, User $employee, array $data): Expense
     {
         return DB::transaction(function () use ($actor, $employee, $data): Expense {
-            $categoryId = $data['expense_category_id'] ?? self::wagesCategory()?->id
-                ?? throw ValidationException::withMessages(['expense_category_id' => __('Add an expense category first.')]);
+            $categoryId = $data['expense_category_id'] ?? self::wagesCategory()->id;
 
             $expense = $this->recordExpense->handle($actor, [
                 ...$data,
@@ -49,14 +48,19 @@ class RecordDailyWage
     }
 
     /**
-     * The category daily wages are recorded under: "Wages" (or the Arabic default) when it exists, else the first active one.
+     * The category daily wages are recorded under: "Wages" (or the Arabic default), made when the car wash has none,
+     * so wages never land in another category.
      */
-    public static function wagesCategory(): ?ExpenseCategory
+    public static function wagesCategory(): ExpenseCategory
     {
-        $active = ExpenseCategory::query()->where('is_active', true)->get();
+        $wages = ExpenseCategory::query()
+            ->where('is_active', true)
+            ->get()
+            ->first(fn (ExpenseCategory $category) => str_contains($category->name, 'رواتب') || str_contains(strtolower($category->name), 'wage'));
 
-        return $active
-            ->first(fn (ExpenseCategory $category) => str_contains($category->name, 'رواتب') || str_contains(strtolower($category->name), 'wage'))
-            ?? $active->first();
+        return $wages ?? ExpenseCategory::query()->create([
+            'name' => app()->getLocale() === 'ar' ? 'رواتب وأجور' : 'Wages',
+            'sort_order' => (int) ExpenseCategory::query()->max('sort_order') + 1,
+        ]);
     }
 }

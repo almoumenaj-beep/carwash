@@ -1342,6 +1342,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dailyWageRecorded => 'تم تسجيل اليومية';
 
   @override
+  String dailyWagesSummary(String owed, String paid) {
+    return 'مستحق هذا الشهر: $owed · مدفوع: $paid';
+  }
+
+  @override
+  String get recordDailyWageTitle => 'تسجيل يومية';
+
+  @override
+  String get dailyWageOwedButton => 'تُدفع مع راتب آخر الشهر';
+
+  @override
+  String get dailyWagePaidButton => 'دُفعت الآن';
+
+  @override
+  String get owedWagesThisMonthTitle => 'اليوميات المستحقة هذا الشهر';
+
+  @override
+  String get dailyWageHint => 'سجّل اليوميات من زر اليومية بجانب اسم الموظف.';
+
+  @override
   String get monthlySalaryField => 'الراتب';
 
   @override
