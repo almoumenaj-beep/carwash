@@ -7,6 +7,7 @@ use App\Domain\Crm\Actions\SaveCustomer;
 use App\Domain\Crm\Actions\SaveVehicle;
 use App\Domain\Crm\Models\Customer;
 use App\Domain\Crm\Models\Vehicle;
+use App\Domain\Crm\Support\NewVehicleDetails;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Support\OrderAssignments;
@@ -33,7 +34,7 @@ class CheckInVehicle
     ) {}
 
     /**
-     * @param  array{branch_id: string, vehicle_id?: ?string, plate_number?: ?string, vehicle_size_id?: ?string, customer_id?: ?string, customer_phone?: ?string, customer_name?: ?string, items: list<array{service_id: string, quantity?: int}>, bay_id?: ?string, staff_ids?: list<string>, notes?: ?string}  $data
+     * @param  array{branch_id: string, vehicle_id?: ?string, plate_number?: ?string, vehicle_size_id?: ?string, customer_id?: ?string, customer_phone?: ?string, customer_name?: ?string, vehicle_make?: ?string, vehicle_model?: ?string, vehicle_color?: ?string, items: list<array{service_id: string, quantity?: int}>, bay_id?: ?string, staff_ids?: list<string>, notes?: ?string}  $data
      *
      * @throws ValidationException
      */
@@ -92,7 +93,7 @@ class CheckInVehicle
     /**
      * Saves a walk-in's car under the customer with the phone number given, registering them when new.
      *
-     * @param  array{plate_number: string, customer_phone: string, customer_name?: ?string}  $data
+     * @param  array{plate_number: string, customer_phone: string, customer_name?: ?string, vehicle_make?: ?string, vehicle_model?: ?string, vehicle_color?: ?string}  $data
      */
     private function registerWalkIn(User $actor, array $data, ?VehicleSize $size): Vehicle
     {
@@ -108,6 +109,7 @@ class CheckInVehicle
         return $this->saveVehicle->create($actor, $customer, [
             'plate_number' => $data['plate_number'],
             'vehicle_size_id' => $size?->id,
+            ...NewVehicleDetails::from($data),
         ]);
     }
 }

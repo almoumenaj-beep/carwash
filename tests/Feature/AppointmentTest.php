@@ -125,11 +125,12 @@ class AppointmentTest extends TestCase
     public function test_booking_the_same_new_phone_twice_registers_the_customer_only_once(): void
     {
         $this->book()->assertCreated();
-        $this->book(['starts_at' => '2026-11-04T11:00', 'plate_number' => '66-888'])->assertCreated();
+        $this->book(['starts_at' => '2026-11-04T11:00', 'plate_number' => '66-888', 'vehicle_make' => 'Nissan', 'vehicle_color' => 'White'])->assertCreated();
 
         $this->assertSame(1, $this->inTenant(fn () => Customer::query()->where('phone', '+97339991111')->count()));
         $vehicles = $this->getJson('/api/v1/customers')->assertOk()->json('data.0.vehicles');
         $this->assertCount(2, $vehicles);
+        $this->assertDatabaseHas('vehicles', ['plate_number' => '66888', 'make' => 'Nissan', 'model' => null, 'color' => 'White']);
     }
 
     public function test_a_known_phone_or_car_is_linked_to_its_customer(): void

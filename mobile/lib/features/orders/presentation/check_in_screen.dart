@@ -97,6 +97,9 @@ class _CheckInFormState extends ConsumerState<_CheckInForm> {
   final _plate = TextEditingController();
   final _phone = TextEditingController();
   final _name = TextEditingController();
+  final _make = TextEditingController();
+  final _model = TextEditingController();
+  final _color = TextEditingController();
   final _notes = TextEditingController();
   Timer? _debounce;
   String _term = '';
@@ -149,6 +152,9 @@ class _CheckInFormState extends ConsumerState<_CheckInForm> {
     _plate.dispose();
     _phone.dispose();
     _name.dispose();
+    _make.dispose();
+    _model.dispose();
+    _color.dispose();
     _notes.dispose();
     super.dispose();
   }
@@ -229,6 +235,11 @@ class _CheckInFormState extends ConsumerState<_CheckInForm> {
       if (vehicleId == null && phone.isNotEmpty) ...{
         'customer_phone': phone,
         if (name.isNotEmpty) 'customer_name': name,
+        if (plate.isNotEmpty) ...{
+          'vehicle_make': _make.text.trim(),
+          'vehicle_model': _model.text.trim(),
+          'vehicle_color': _color.text.trim(),
+        },
       },
     };
 
@@ -342,6 +353,28 @@ class _CheckInFormState extends ConsumerState<_CheckInForm> {
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(labelText: l10n.customerName, prefixIcon: const Icon(Icons.person_outline)),
             ),
+            // A car seen for the first time is registered with what it is, when known.
+            if (_plate.text.trim().isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  for (final (index, (controller, label)) in [
+                    (_make, l10n.vehicleMake),
+                    (_model, l10n.vehicleModel),
+                    (_color, l10n.vehicleColor),
+                  ].indexed) ...[
+                    if (index > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: controller,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(labelText: label),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
           ],
           const SizedBox(height: 16),
           Text(l10n.vehicleSize, style: theme.textTheme.titleSmall),

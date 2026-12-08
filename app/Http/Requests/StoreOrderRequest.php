@@ -68,6 +68,9 @@ class StoreOrderRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:1000'],
             'customer_phone' => ['nullable', 'string', 'regex:/^\+\d{8,15}$/'],
             'customer_name' => ['nullable', 'string', 'max:255'],
+            'vehicle_make' => ['nullable', 'string', 'max:60'],
+            'vehicle_model' => ['nullable', 'string', 'max:60'],
+            'vehicle_color' => ['nullable', 'string', 'max:40'],
         ];
     }
 

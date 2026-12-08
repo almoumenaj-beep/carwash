@@ -10,6 +10,7 @@ use App\Domain\Crm\Actions\SaveCustomer;
 use App\Domain\Crm\Actions\SaveVehicle;
 use App\Domain\Crm\Models\Customer;
 use App\Domain\Crm\Models\Vehicle;
+use App\Domain\Crm\Support\NewVehicleDetails;
 use App\Domain\Orders\Support\OrderPricing;
 use App\Domain\Platform\Audit\AuditTrail;
 use App\Domain\Platform\Models\Branch;
@@ -36,7 +37,7 @@ class BookAppointment
     ) {}
 
     /**
-     * @param  array{branch_id: string, starts_at: string, vehicle_id?: ?string, plate_number?: ?string, vehicle_size_id?: ?string, customer_phone?: ?string, customer_name?: ?string, items: list<array{service_id: string, quantity?: int}>, notes?: ?string}  $data
+     * @param  array{branch_id: string, starts_at: string, vehicle_id?: ?string, plate_number?: ?string, vehicle_size_id?: ?string, customer_phone?: ?string, customer_name?: ?string, vehicle_make?: ?string, vehicle_model?: ?string, vehicle_color?: ?string, items: list<array{service_id: string, quantity?: int}>, notes?: ?string}  $data
      * @param  bool  $confirmed  false for bookings made by customers themselves on the public page: they wait
      *                           as pending until reception confirms them.
      *
@@ -74,7 +75,11 @@ class BookAppointment
             }
 
             if ($vehicle === null && $customer !== null && filled($data['plate_number'] ?? null)) {
-                $vehicle = $this->saveVehicle->create($actor, $customer, ['plate_number' => $data['plate_number'], 'vehicle_size_id' => $size?->id]);
+                $vehicle = $this->saveVehicle->create($actor, $customer, [
+                    'plate_number' => $data['plate_number'],
+                    'vehicle_size_id' => $size?->id,
+                    ...NewVehicleDetails::from($data),
+                ]);
             }
 
             $isNew = $appointment === null;

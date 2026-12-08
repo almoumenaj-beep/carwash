@@ -68,6 +68,9 @@ class OrderCheckInTest extends TestCase
             'vehicle_size_id' => $this->suv->id,
             'customer_phone' => '3911 2233',
             'customer_name' => 'Hassan',
+            'vehicle_make' => ' Toyota ',
+            'vehicle_model' => 'Land Cruiser',
+            'vehicle_color' => '',
         ]);
 
         $response->assertCreated()->assertJsonPath('data.customer.name', 'Hassan');
@@ -78,6 +81,9 @@ class OrderCheckInTest extends TestCase
             'customer_id' => $customer->id,
             'plate_number' => '777',
             'vehicle_size_id' => $this->suv->id,
+            'make' => 'Toyota',
+            'model' => 'Land Cruiser',
+            'color' => null,
         ]);
     }
 
