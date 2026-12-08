@@ -608,9 +608,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get queueTabWashing => 'Washing';
 
   @override
-  String get queueTabQualityCheck => 'QC';
-
-  @override
   String get queueTodayTitle => 'Today\'s cars';
 
   @override
@@ -626,9 +623,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusInProgress => 'Washing';
 
   @override
-  String get statusQualityCheck => 'Quality check';
-
-  @override
   String get statusReady => 'Ready';
 
   @override
@@ -639,9 +633,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionStart => 'Start washing';
-
-  @override
-  String get actionQualityCheck => 'To quality check';
 
   @override
   String get actionReady => 'Mark ready';
@@ -1178,18 +1169,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String packageSaves(String amount) {
     return 'Saves $amount';
   }
-
-  @override
-  String get inspectionHint => 'Tick each service that was done properly';
-
-  @override
-  String get passInspection => 'Passed – ready';
-
-  @override
-  String get inspectionPassed => 'Passed the check';
-
-  @override
-  String get inspectionFailed => 'Sent back for rework';
 
   @override
   String get staffPinField => 'PIN (4–6 digits)';
@@ -2417,7 +2396,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stageWaiting => 'Waiting for the wash';
 
   @override
-  String get stageWashing => 'Washing and check';
+  String get stageWashing => 'Washing';
 
   @override
   String get stagePickup => 'Ready until picked up';

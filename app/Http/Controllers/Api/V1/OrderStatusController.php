@@ -12,7 +12,7 @@ use App\Http\Resources\OrderResource;
 class OrderStatusController extends Controller
 {
     /**
-     * Move the order to another status (start, quality check, ready, delivered, cancel, or back for rework).
+     * Move the order to another status (start, ready, delivered, cancel, or back for rework).
      */
     public function store(ChangeOrderStatusRequest $request, Order $order, ChangeOrderStatus $changeOrderStatus): OrderResource
     {
@@ -21,9 +21,8 @@ class OrderStatusController extends Controller
             $order,
             OrderStatus::from($request->validated('status')),
             $request->validated('reason'),
-            $request->validated('checklist'),
         );
 
-        return OrderResource::make($order->refresh()->load([...OrderController::RELATIONS, 'statusHistory.user', 'qualityChecks.checker']));
+        return OrderResource::make($order->refresh()->load([...OrderController::RELATIONS, 'statusHistory.user']));
     }
 }

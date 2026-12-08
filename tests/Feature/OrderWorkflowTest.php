@@ -30,7 +30,7 @@ class OrderWorkflowTest extends TestCase
         $orderId = $this->checkIn(['bay_id' => $this->bay->id])->json('data.id');
 
         $this->moveTo($orderId, 'in_progress', $this->washer)->assertOk()->assertJsonPath('data.status', 'in_progress');
-        $response = $this->passInspection($orderId, $this->washer)->assertOk();
+        $response = $this->moveTo($orderId, 'ready', $this->washer)->assertOk();
 
         $response->assertJsonPath('data.allowed_next', ['in_progress'])
             ->assertJsonCount(3, 'data.history')
@@ -83,7 +83,7 @@ class OrderWorkflowTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['bay_id' => 'This bay is busy with another car.']);
 
-        $this->passInspection($firstId, $this->washer)->assertOk();
+        $this->moveTo($firstId, 'ready', $this->washer)->assertOk();
         $this->moveTo($secondId, 'in_progress', $this->washer)->assertOk();
     }
 

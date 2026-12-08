@@ -9,7 +9,7 @@ use Carbon\CarbonInterface;
 
 /**
  * How the wash ran over a period, for the cars checked in then: how many came, were handed over or cancelled,
- * the average minutes in each stage (waiting for the wash, washing with its quality check, ready until handed
+ * the average minutes in each stage (waiting for the wash, washing, ready until handed
  * over), and how many handed-over cars stayed in some stage past its delay limit (see Order::delayLimitMinutes). The stage that takes
  * longest is where the wash is held up.
  */

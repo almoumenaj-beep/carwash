@@ -17,6 +17,6 @@ class OrderBayController extends Controller
     {
         $moveToNextBay->handle($request->user(), $order, $request->validated('bay_id'));
 
-        return OrderResource::make($order->refresh()->load([...OrderController::RELATIONS, 'statusHistory.user', 'qualityChecks.checker']));
+        return OrderResource::make($order->refresh()->load([...OrderController::RELATIONS, 'statusHistory.user']));
     }
 }

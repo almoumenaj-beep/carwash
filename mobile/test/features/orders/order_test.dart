@@ -55,17 +55,6 @@ Map<String, dynamic> orderJson({
   'history': [
     {'from': null, 'to': 'waiting', 'by': 'Sara', 'reason': null, 'at': '2026-11-01T09:00:00+00:00'},
   ],
-  'quality_checks': [
-    {
-      'passed': false,
-      'by': 'Ali',
-      'at': '2026-11-01T09:30:00+00:00',
-      'results': [
-        {'item_id': 'i1', 'name': 'Exterior wash', 'passed': true},
-        {'item_id': 'i2', 'name': 'Air freshener', 'passed': false},
-      ],
-    },
-  ],
 };
 
 void main() {
@@ -80,8 +69,6 @@ void main() {
     expect(order.subtotal, 2500);
     expect(order.history.single.to, OrderStatus.waiting);
     expect(order.items.first.id, 'i1');
-    expect(order.qualityChecks.single.passed, isFalse);
-    expect(order.qualityChecks.single.results.last, (name: 'Air freshener', passed: false));
     expect(order.stageStartedAt, DateTime.utc(2026, 11, 1, 9));
   });
 
@@ -132,7 +119,7 @@ void main() {
     });
 
     expect(order.servicesSummary, 'VIP + Air freshener');
-    expect(order.inspectionPoints.map((point) => point.id), ['c1', 'c2', 'i2']);
+    expect(order.items.first.components.map((component) => component.id), ['c1', 'c2']);
   });
 
   test('a walk-in has no customer', () {

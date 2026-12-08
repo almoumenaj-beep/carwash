@@ -155,17 +155,14 @@ class ServicePackageTest extends TestCase
             ->assertJsonValidationErrors('items.0.service_id');
     }
 
-    public function test_each_service_of_a_package_is_inspected_and_the_invoice_shows_the_package(): void
+    public function test_the_invoice_shows_the_package(): void
     {
         $packageId = $this->createPackage();
         $order = $this->checkIn(['items' => [['service_id' => $packageId], ['service_id' => $this->freshener->id]]]);
         $orderId = $order->json('data.id');
         $this->moveTo($orderId, 'in_progress', $this->washer);
 
-        $this->passInspection($orderId, $this->washer)
-            ->assertOk()
-            ->assertJsonCount(4, 'data.quality_checks.0.results')
-            ->assertJsonPath('data.quality_checks.0.results.0.name', 'Exterior wash');
+        $this->moveTo($orderId, 'ready', $this->washer)->assertOk();
 
         $this->pay($orderId)->assertCreated()->assertJsonPath('data.invoice.total', 4900);
         $this->assertDatabaseCount('invoice_lines', 2);

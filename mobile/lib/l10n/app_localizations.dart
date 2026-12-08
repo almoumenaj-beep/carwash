@@ -1166,12 +1166,6 @@ abstract class AppLocalizations {
   /// **'Washing'**
   String get queueTabWashing;
 
-  /// No description provided for @queueTabQualityCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'QC'**
-  String get queueTabQualityCheck;
-
   /// No description provided for @queueTodayTitle.
   ///
   /// In en, this message translates to:
@@ -1202,12 +1196,6 @@ abstract class AppLocalizations {
   /// **'Washing'**
   String get statusInProgress;
 
-  /// No description provided for @statusQualityCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Quality check'**
-  String get statusQualityCheck;
-
   /// No description provided for @statusReady.
   ///
   /// In en, this message translates to:
@@ -1231,12 +1219,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start washing'**
   String get actionStart;
-
-  /// No description provided for @actionQualityCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'To quality check'**
-  String get actionQualityCheck;
 
   /// No description provided for @actionReady.
   ///
@@ -2215,30 +2197,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saves {amount}'**
   String packageSaves(String amount);
-
-  /// No description provided for @inspectionHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tick each service that was done properly'**
-  String get inspectionHint;
-
-  /// No description provided for @passInspection.
-  ///
-  /// In en, this message translates to:
-  /// **'Passed – ready'**
-  String get passInspection;
-
-  /// No description provided for @inspectionPassed.
-  ///
-  /// In en, this message translates to:
-  /// **'Passed the check'**
-  String get inspectionPassed;
-
-  /// No description provided for @inspectionFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent back for rework'**
-  String get inspectionFailed;
 
   /// No description provided for @staffPinField.
   ///
@@ -4451,7 +4409,7 @@ abstract class AppLocalizations {
   /// No description provided for @stageWashing.
   ///
   /// In en, this message translates to:
-  /// **'Washing and check'**
+  /// **'Washing'**
   String get stageWashing;
 
   /// No description provided for @stagePickup.

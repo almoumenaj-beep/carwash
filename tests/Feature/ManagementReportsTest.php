@@ -77,7 +77,7 @@ class ManagementReportsTest extends TestCase
         $this->at('10:10');
         $this->moveTo($handedOver, 'in_progress', $this->washer)->assertOk();
         $this->at('10:30');
-        $this->passInspection($handedOver, $this->washer)->assertOk();
+        $this->moveTo($handedOver, 'ready', $this->washer)->assertOk();
         $this->pay($handedOver)->assertCreated();
         $this->at('10:40');
         $this->moveTo($handedOver, 'delivered', $this->cashier)->assertOk();

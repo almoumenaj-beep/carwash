@@ -619,9 +619,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get queueTabWashing => 'غسيل';
 
   @override
-  String get queueTabQualityCheck => 'فحص';
-
-  @override
   String get queueTodayTitle => 'سجل اليوم';
 
   @override
@@ -637,9 +634,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusInProgress => 'قيد الغسيل';
 
   @override
-  String get statusQualityCheck => 'فحص الجودة';
-
-  @override
   String get statusReady => 'جاهزة';
 
   @override
@@ -650,9 +644,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get actionStart => 'ابدأ الغسيل';
-
-  @override
-  String get actionQualityCheck => 'إلى فحص الجودة';
 
   @override
   String get actionReady => 'جاهزة للتسليم';
@@ -1201,18 +1192,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String packageSaves(String amount) {
     return 'وفّرت $amount';
   }
-
-  @override
-  String get inspectionHint => 'أشّر على كل خدمة تمت بشكل صحيح';
-
-  @override
-  String get passInspection => 'اجتازت الفحص – جاهزة';
-
-  @override
-  String get inspectionPassed => 'اجتازت الفحص';
-
-  @override
-  String get inspectionFailed => 'أُعيدت للغسيل';
 
   @override
   String get staffPinField => 'الرمز السري PIN (4–6 أرقام)';
@@ -2440,7 +2419,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stageWaiting => 'الانتظار قبل الغسيل';
 
   @override
-  String get stageWashing => 'الغسيل والفحص';
+  String get stageWashing => 'الغسيل';
 
   @override
   String get stagePickup => 'جاهزة حتى الاستلام';
