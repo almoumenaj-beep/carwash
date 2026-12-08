@@ -10,11 +10,14 @@ import '../../catalog/data/catalog_repository.dart';
 import '../data/branches_repository.dart';
 import '../domain/branch.dart';
 
-/// Opens a branch ([branchId] null) or edits one: details, weekly hours and, once saved, its bays.
+/// Opens a branch ([branchId] null) or edits one: details, weekly hours and, once saved, its bays. With
+/// [contactOnly], only how customers reach the car wash and when it is open: a car wash with one branch keeps
+/// these in its settings.
 class BranchEditorScreen extends ConsumerWidget {
-  const BranchEditorScreen({super.key, this.branchId});
+  const BranchEditorScreen({super.key, this.branchId, this.contactOnly = false});
 
   final String? branchId;
+  final bool contactOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,7 +26,7 @@ class BranchEditorScreen extends ConsumerWidget {
     }
 
     return switch (ref.watch(branchProvider(branchId!))) {
-      AsyncData(:final value) => _BranchForm(key: ValueKey(value.id), branch: value),
+      AsyncData(:final value) => _BranchForm(key: ValueKey(value.id), branch: value, contactOnly: contactOnly),
       AsyncError(:final error) => Scaffold(
         appBar: AppBar(),
         body: ErrorView(error: error, onRetry: () => ref.invalidate(branchProvider(branchId!))),
@@ -37,9 +40,10 @@ class BranchEditorScreen extends ConsumerWidget {
 }
 
 class _BranchForm extends ConsumerStatefulWidget {
-  const _BranchForm({super.key, required this.branch});
+  const _BranchForm({super.key, required this.branch, this.contactOnly = false});
 
   final Branch? branch;
+  final bool contactOnly;
 
   @override
   ConsumerState<_BranchForm> createState() => _BranchFormState();
@@ -186,9 +190,9 @@ class _BranchFormState extends ConsumerState<_BranchForm> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isNew ? l10n.newBranch : widget.branch!.name),
+        title: Text(widget.contactOnly ? l10n.contactAndHoursTitle : (_isNew ? l10n.newBranch : widget.branch!.name)),
         actions: [
-          if (!_isNew)
+          if (!_isNew && !widget.contactOnly)
             IconButton(tooltip: l10n.deleteBranch, icon: const Icon(Icons.delete_outline), onPressed: _delete),
         ],
       ),
@@ -202,23 +206,25 @@ class _BranchFormState extends ConsumerState<_BranchForm> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
-            TextFormField(
-              controller: _name,
-              decoration: InputDecoration(labelText: l10n.branchName, errorText: _problem?.fieldError('name')),
-              validator: (value) => (value == null || value.trim().isEmpty) ? l10n.fieldRequired : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _code,
-              textCapitalization: TextCapitalization.characters,
-              decoration: InputDecoration(
-                labelText: l10n.branchCode,
-                helperText: l10n.branchCodeHint,
-                errorText: _problem?.fieldError('code'),
+            if (!widget.contactOnly) ...[
+              TextFormField(
+                controller: _name,
+                decoration: InputDecoration(labelText: l10n.branchName, errorText: _problem?.fieldError('name')),
+                validator: (value) => (value == null || value.trim().isEmpty) ? l10n.fieldRequired : null,
               ),
-              validator: (value) => (value == null || value.trim().isEmpty) ? l10n.fieldRequired : null,
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _code,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  labelText: l10n.branchCode,
+                  helperText: l10n.branchCodeHint,
+                  errorText: _problem?.fieldError('code'),
+                ),
+                validator: (value) => (value == null || value.trim().isEmpty) ? l10n.fieldRequired : null,
+              ),
+              const SizedBox(height: 12),
+            ],
             TextFormField(
               controller: _phone,
               keyboardType: TextInputType.phone,
@@ -241,7 +247,7 @@ class _BranchFormState extends ConsumerState<_BranchForm> {
                 errorText: _problem?.fieldError('maps_url'),
               ),
             ),
-            if (!_isNew)
+            if (!_isNew && !widget.contactOnly)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.branchActive),
@@ -269,7 +275,7 @@ class _BranchFormState extends ConsumerState<_BranchForm> {
               const SizedBox(height: 12),
               Text(generalError, style: TextStyle(color: theme.colorScheme.error)),
             ],
-            if (!_isNew) ...[const SizedBox(height: 24), _BaysSection(branch: widget.branch!)],
+            if (!_isNew && !widget.contactOnly) ...[const SizedBox(height: 24), BaysSection(branch: widget.branch!)],
           ],
         ),
       ),
@@ -401,8 +407,8 @@ class _BayDialogState extends ConsumerState<_BayDialog> {
 }
 
 /// Bays are saved one by one as they are added or changed, independently of the branch form.
-class _BaysSection extends ConsumerWidget {
-  const _BaysSection({required this.branch});
+class BaysSection extends ConsumerWidget {
+  const BaysSection({super.key, required this.branch});
 
   final Branch branch;
 

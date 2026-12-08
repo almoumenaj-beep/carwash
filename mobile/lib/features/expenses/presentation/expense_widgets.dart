@@ -46,10 +46,12 @@ class MaterialCategoryField extends StatelessWidget {
       key: ValueKey((categories.length, selected)),
       initialValue: selected,
       isExpanded: true,
-      decoration: InputDecoration(labelText: l10n.expenseCategory, helperText: l10n.purchaseCategoryHint, helperMaxLines: 2),
-      items: [
-        for (final category in categories) DropdownMenuItem(value: category.id, child: Text(category.name)),
-      ],
+      decoration: InputDecoration(
+        labelText: l10n.expenseCategory,
+        helperText: l10n.purchaseCategoryHint,
+        helperMaxLines: 2,
+      ),
+      items: [for (final category in categories) DropdownMenuItem(value: category.id, child: Text(category.name))],
       onChanged: onChanged,
     );
   }

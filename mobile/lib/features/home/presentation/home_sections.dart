@@ -86,9 +86,11 @@ List<HomeGroup> sectionGroups(AppLocalizations l10n) => [
   ),
 ];
 
-/// The sections [me] may open.
-List<HomeSection> openable(List<HomeSection> sections, Me me) =>
-    sections.where((section) => canOpen(section.path, me)).toList();
+/// The sections [me] may open. A car wash with one branch manages it from the settings, so its branches stay out of
+/// the way until there is a second.
+List<HomeSection> openable(List<HomeSection> sections, Me me) => sections
+    .where((section) => canOpen(section.path, me) && (section.path != '/branches' || me.branches.length > 1))
+    .toList();
 
 /// The tab bar's daily sections, at most four besides home, from the daily sections the user may open: issuing
 /// materials takes the customers' place for those allowed to issue them (owner, managers, store keepers), since

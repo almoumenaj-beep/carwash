@@ -241,7 +241,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Car wash settings';
 
   @override
-  String get settingsSubtitle => 'Name, VAT, language and time zone';
+  String get settingsSubtitle => 'Car wash, operations, finance and customers';
 
   @override
   String get carWashName => 'Car wash name';
@@ -2448,4 +2448,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noLapsed => 'Every customer has been back lately';
+
+  @override
+  String get settingsCarWashPage => 'Car wash and contact';
+
+  @override
+  String get settingsCarWashPageHint => 'Name, language, contact and opening hours';
+
+  @override
+  String get settingsOperationsPage => 'Operations';
+
+  @override
+  String get settingsOperationsPageHint => 'Bays, queue and bookings';
+
+  @override
+  String get settingsFinancePage => 'Finance';
+
+  @override
+  String get settingsFinancePageHint => 'VAT, prices and expense categories';
+
+  @override
+  String get settingsCustomersPage => 'Customers';
+
+  @override
+  String get settingsCustomersPageHint => 'Points, memberships and customer messages';
+
+  @override
+  String get contactAndHoursTitle => 'Contact and opening hours';
+
+  @override
+  String get contactAndHoursHint => 'Phone, address, map and opening hours';
+
+  @override
+  String get branchesManagedHint => 'Each branch has its own contact, hours and bays on the Branches page';
+
+  @override
+  String get addBranchHint => 'Add another branch when you expand';
 }

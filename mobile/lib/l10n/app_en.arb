@@ -110,7 +110,7 @@
   },
   "revoked": "Revoked",
   "settingsTitle": "Car wash settings",
-  "settingsSubtitle": "Name, VAT, language and time zone",
+  "settingsSubtitle": "Car wash, operations, finance and customers",
   "carWashName": "Car wash name",
   "currency": "Currency",
   "currencyLocked": "Set when the account was opened; it cannot be changed",
@@ -1393,5 +1393,17 @@
       }
     }
   },
-  "noLapsed": "Every customer has been back lately"
+  "noLapsed": "Every customer has been back lately",
+  "settingsCarWashPage": "Car wash and contact",
+  "settingsCarWashPageHint": "Name, language, contact and opening hours",
+  "settingsOperationsPage": "Operations",
+  "settingsOperationsPageHint": "Bays, queue and bookings",
+  "settingsFinancePage": "Finance",
+  "settingsFinancePageHint": "VAT, prices and expense categories",
+  "settingsCustomersPage": "Customers",
+  "settingsCustomersPageHint": "Points, memberships and customer messages",
+  "contactAndHoursTitle": "Contact and opening hours",
+  "contactAndHoursHint": "Phone, address, map and opening hours",
+  "branchesManagedHint": "Each branch has its own contact, hours and bays on the Branches page",
+  "addBranchHint": "Add another branch when you expand"
 }

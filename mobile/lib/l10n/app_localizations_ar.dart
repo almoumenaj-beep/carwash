@@ -247,7 +247,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsTitle => 'إعدادات المغسلة';
 
   @override
-  String get settingsSubtitle => 'الاسم والضريبة واللغة والمنطقة الزمنية';
+  String get settingsSubtitle => 'المغسلة والتشغيل والمالية والعملاء';
 
   @override
   String get carWashName => 'اسم المغسلة';
@@ -2470,4 +2470,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noLapsed => 'كل زبائنك زاروك مؤخراً';
+
+  @override
+  String get settingsCarWashPage => 'المغسلة والتواصل';
+
+  @override
+  String get settingsCarWashPageHint => 'الاسم واللغة والتواصل وأوقات العمل';
+
+  @override
+  String get settingsOperationsPage => 'التشغيل';
+
+  @override
+  String get settingsOperationsPageHint => 'الأرصفة والطابور والحجوزات';
+
+  @override
+  String get settingsFinancePage => 'المالية';
+
+  @override
+  String get settingsFinancePageHint => 'الضريبة والأسعار وفئات المصروفات';
+
+  @override
+  String get settingsCustomersPage => 'العملاء';
+
+  @override
+  String get settingsCustomersPageHint => 'النقاط والعضويات ورسائل العملاء';
+
+  @override
+  String get contactAndHoursTitle => 'التواصل وأوقات العمل';
+
+  @override
+  String get contactAndHoursHint => 'الهاتف والعنوان والخريطة وأوقات العمل';
+
+  @override
+  String get branchesManagedHint => 'لكل فرع تواصله وأوقاته وأرصفته في صفحة الفروع';
+
+  @override
+  String get addBranchHint => 'أضف فرعاً آخر عند التوسع';
 }

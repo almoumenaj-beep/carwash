@@ -128,12 +128,14 @@ class AccountScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            const Divider(height: 1),
-            ListTile(
-              leading: const Icon(Icons.store_outlined),
-              title: Text(l10n.branchesSection),
-              subtitle: Text(branches),
-            ),
+            if (me.branches.length != 1) ...[
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.store_outlined),
+                title: Text(l10n.branchesSection),
+                subtitle: Text(branches),
+              ),
+            ],
             const Divider(height: 1),
             if (me.deviceIsShared) ...[
               ListTile(

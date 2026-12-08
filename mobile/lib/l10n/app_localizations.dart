@@ -503,7 +503,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Name, VAT, language and time zone'**
+  /// **'Car wash, operations, finance and customers'**
   String get settingsSubtitle;
 
   /// No description provided for @carWashName.
@@ -4495,6 +4495,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every customer has been back lately'**
   String get noLapsed;
+
+  /// No description provided for @settingsCarWashPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Car wash and contact'**
+  String get settingsCarWashPage;
+
+  /// No description provided for @settingsCarWashPageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, language, contact and opening hours'**
+  String get settingsCarWashPageHint;
+
+  /// No description provided for @settingsOperationsPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations'**
+  String get settingsOperationsPage;
+
+  /// No description provided for @settingsOperationsPageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bays, queue and bookings'**
+  String get settingsOperationsPageHint;
+
+  /// No description provided for @settingsFinancePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get settingsFinancePage;
+
+  /// No description provided for @settingsFinancePageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT, prices and expense categories'**
+  String get settingsFinancePageHint;
+
+  /// No description provided for @settingsCustomersPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get settingsCustomersPage;
+
+  /// No description provided for @settingsCustomersPageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Points, memberships and customer messages'**
+  String get settingsCustomersPageHint;
+
+  /// No description provided for @contactAndHoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact and opening hours'**
+  String get contactAndHoursTitle;
+
+  /// No description provided for @contactAndHoursHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone, address, map and opening hours'**
+  String get contactAndHoursHint;
+
+  /// No description provided for @branchesManagedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each branch has its own contact, hours and bays on the Branches page'**
+  String get branchesManagedHint;
+
+  /// No description provided for @addBranchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another branch when you expand'**
+  String get addBranchHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

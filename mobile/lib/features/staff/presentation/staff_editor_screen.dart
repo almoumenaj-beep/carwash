@@ -78,8 +78,9 @@ class _StaffFormState extends ConsumerState<_StaffForm> {
   late final Set<int> _roleIds = {for (final role in widget.staff?.roles ?? const <RoleSummary>[]) role.id};
   late final Set<String> _branchIds = {
     for (final branch in widget.staff?.branches ?? const <BranchSummary>[]) branch.id,
+    if (widget.staff == null && widget.branches.length == 1) widget.branches.single.id,
   };
-  late bool _allBranches = widget.staff?.allBranches ?? false;
+  late bool _allBranches = widget.staff?.allBranches ?? (widget.branches.length == 1 && widget.me.allBranches);
   late bool _isActive = widget.staff?.isActive ?? true;
   bool _saving = false;
   ApiProblem? _problem;
@@ -286,25 +287,28 @@ class _StaffFormState extends ConsumerState<_StaffForm> {
               const SizedBox(height: 8),
               Text(rolesError, style: TextStyle(color: theme.colorScheme.error)),
             ],
-            const SizedBox(height: 24),
-            Text(l10n.branchesSection, style: theme.textTheme.titleMedium),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.allBranchesSwitch),
-              value: _allBranches,
-              onChanged: widget.me.allBranches ? (value) => setState(() => _allBranches = value) : null,
-            ),
-            for (final branch in widget.branches)
-              CheckboxListTile(
+            // With one branch everyone works there; the choice only appears once there is a second.
+            if (widget.branches.length > 1) ...[
+              const SizedBox(height: 24),
+              Text(l10n.branchesSection, style: theme.textTheme.titleMedium),
+              SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(branch.name),
-                subtitle: Text(branch.code),
-                value: _allBranches || _branchIds.contains(branch.id),
-                onChanged: _allBranches
-                    ? null
-                    : (checked) =>
-                          setState(() => checked == true ? _branchIds.add(branch.id) : _branchIds.remove(branch.id)),
+                title: Text(l10n.allBranchesSwitch),
+                value: _allBranches,
+                onChanged: widget.me.allBranches ? (value) => setState(() => _allBranches = value) : null,
               ),
+              for (final branch in widget.branches)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(branch.name),
+                  subtitle: Text(branch.code),
+                  value: _allBranches || _branchIds.contains(branch.id),
+                  onChanged: _allBranches
+                      ? null
+                      : (checked) =>
+                            setState(() => checked == true ? _branchIds.add(branch.id) : _branchIds.remove(branch.id)),
+                ),
+            ],
             if (!_isNew) ...[
               const Divider(height: 32),
               SwitchListTile(

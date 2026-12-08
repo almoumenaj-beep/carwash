@@ -65,13 +65,7 @@ class OrdersRepository {
   /// Moves the order on; [reason] is required when cancelling.
   Future<Order> changeStatus(String id, OrderStatus status, {String? reason}) async {
     final response = await sendRequest(
-      () => _dio.post<Map<String, dynamic>>(
-        '/orders/$id/status',
-        data: {
-          'status': status.apiValue,
-          'reason': ?reason,
-        },
-      ),
+      () => _dio.post<Map<String, dynamic>>('/orders/$id/status', data: {'status': status.apiValue, 'reason': ?reason}),
     );
     return Order.fromJson(unwrapData(response));
   }

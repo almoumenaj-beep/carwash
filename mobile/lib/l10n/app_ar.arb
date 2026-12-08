@@ -68,7 +68,7 @@
   "lastSignIn": "آخر دخول: {date}",
   "revoked": "ملغى",
   "settingsTitle": "إعدادات المغسلة",
-  "settingsSubtitle": "الاسم والضريبة واللغة والمنطقة الزمنية",
+  "settingsSubtitle": "المغسلة والتشغيل والمالية والعملاء",
   "carWashName": "اسم المغسلة",
   "currency": "العملة",
   "currencyLocked": "تُحدَّد عند فتح الحساب ولا يمكن تغييرها",
@@ -749,5 +749,17 @@
   "lapsedSection": "لم يرجعوا منذ {days} يوماً",
   "lapsedNote": "أرسل لهم رسالة «اشتقنا لك» من زر الواتساب، وتعدّل نصها من قوالب الرسائل.",
   "lastVisit": "آخر زيارة {date}",
-  "noLapsed": "كل زبائنك زاروك مؤخراً"
+  "noLapsed": "كل زبائنك زاروك مؤخراً",
+  "settingsCarWashPage": "المغسلة والتواصل",
+  "settingsCarWashPageHint": "الاسم واللغة والتواصل وأوقات العمل",
+  "settingsOperationsPage": "التشغيل",
+  "settingsOperationsPageHint": "الأرصفة والطابور والحجوزات",
+  "settingsFinancePage": "المالية",
+  "settingsFinancePageHint": "الضريبة والأسعار وفئات المصروفات",
+  "settingsCustomersPage": "العملاء",
+  "settingsCustomersPageHint": "النقاط والعضويات ورسائل العملاء",
+  "contactAndHoursTitle": "التواصل وأوقات العمل",
+  "contactAndHoursHint": "الهاتف والعنوان والخريطة وأوقات العمل",
+  "branchesManagedHint": "لكل فرع تواصله وأوقاته وأرصفته في صفحة الفروع",
+  "addBranchHint": "أضف فرعاً آخر عند التوسع"
 }
