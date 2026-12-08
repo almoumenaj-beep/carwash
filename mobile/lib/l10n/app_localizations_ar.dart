@@ -1799,7 +1799,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get materialsExpenseHint =>
-      'سجّلها من المخزون ← مشتريات جديدة، فتزيد الكمية ويُسجَّل المصروف تلقائياً. تسجيلها هنا لا يزيد المخزون، وتسجيلها في المكانين يحسبها مرتين.';
+      'هذه الفئة لمواد المخزون. سجّلها كفاتورة شراء حتى يزيد المخزون ويُسجَّل المصروف تلقائياً؛ تسجيلها هنا لا يزيد المخزون.';
 
   @override
   String get openInventory => 'فتح المخزون';
@@ -2506,4 +2506,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addBranchHint => 'أضف فرعاً آخر عند التوسع';
+
+  @override
+  String get addWhatTitle => 'ماذا تريد أن تسجّل؟';
+
+  @override
+  String get addOrdinaryExpense => 'مصروف عادي';
+
+  @override
+  String get addOrdinaryExpenseHint => 'إيجار، كهرباء، صيانة، أجور… لا يغيّر المخزون';
+
+  @override
+  String get addMaterialsPurchase => 'شراء مواد للمخزون';
+
+  @override
+  String get addMaterialsPurchaseHint => 'يزيد كمية المواد ويُسجَّل مصروفاً تلقائياً';
+
+  @override
+  String get recordAsPurchase => 'سجّلها كفاتورة شراء';
+
+  @override
+  String get chooseBranchTitle => 'لأي فرع؟';
+
+  @override
+  String get openPurchaseInInventory => 'عرض الفاتورة في المخزون';
+
+  @override
+  String get payThisExpense => 'دفع المصروف';
 }

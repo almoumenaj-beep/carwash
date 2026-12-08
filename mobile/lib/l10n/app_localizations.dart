@@ -3281,7 +3281,7 @@ abstract class AppLocalizations {
   /// No description provided for @materialsExpenseHint.
   ///
   /// In en, this message translates to:
-  /// **'Record them from Inventory → New purchase: the stock goes up and the expense is recorded for you. Recording them here does not raise the stock, and recording them in both counts them twice.'**
+  /// **'This category is for stock materials. Record it as a purchase so the stock goes up and the expense is recorded for you; recording it here does not raise the stock.'**
   String get materialsExpenseHint;
 
   /// No description provided for @openInventory.
@@ -4567,6 +4567,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add another branch when you expand'**
   String get addBranchHint;
+
+  /// No description provided for @addWhatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you recording?'**
+  String get addWhatTitle;
+
+  /// No description provided for @addOrdinaryExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordinary expense'**
+  String get addOrdinaryExpense;
+
+  /// No description provided for @addOrdinaryExpenseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent, electricity, maintenance, wages… does not change the stock'**
+  String get addOrdinaryExpenseHint;
+
+  /// No description provided for @addMaterialsPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials for the stock'**
+  String get addMaterialsPurchase;
+
+  /// No description provided for @addMaterialsPurchaseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds to the stock and is recorded as an expense automatically'**
+  String get addMaterialsPurchaseHint;
+
+  /// No description provided for @recordAsPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Record it as a purchase'**
+  String get recordAsPurchase;
+
+  /// No description provided for @chooseBranchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For which branch?'**
+  String get chooseBranchTitle;
+
+  /// No description provided for @openPurchaseInInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'View the purchase in the inventory'**
+  String get openPurchaseInInventory;
+
+  /// No description provided for @payThisExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay this expense'**
+  String get payThisExpense;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

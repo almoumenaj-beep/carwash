@@ -981,7 +981,7 @@
   "sourcePurchase": "Inventory purchase",
   "sourcePayroll": "Payroll",
   "materialsExpenseTitle": "Are these materials for the stock?",
-  "materialsExpenseHint": "Record them from Inventory → New purchase: the stock goes up and the expense is recorded for you. Recording them here does not raise the stock, and recording them in both counts them twice.",
+  "materialsExpenseHint": "This category is for stock materials. Record it as a purchase so the stock goes up and the expense is recorded for you; recording it here does not raise the stock.",
   "openInventory": "Open inventory",
   "cancelPayrollPayment": "Cancel payroll payment",
   "cancelPayrollPaymentConfirm": "This month's expense is removed and the payroll is a draft again, to review and pay again. If the money already reached the staff, this does not get it back.",
@@ -1405,5 +1405,14 @@
   "contactAndHoursTitle": "Contact and opening hours",
   "contactAndHoursHint": "Phone, address, map and opening hours",
   "branchesManagedHint": "Each branch has its own contact, hours and bays on the Branches page",
-  "addBranchHint": "Add another branch when you expand"
+  "addBranchHint": "Add another branch when you expand",
+  "addWhatTitle": "What are you recording?",
+  "addOrdinaryExpense": "Ordinary expense",
+  "addOrdinaryExpenseHint": "Rent, electricity, maintenance, wages… does not change the stock",
+  "addMaterialsPurchase": "Materials for the stock",
+  "addMaterialsPurchaseHint": "Adds to the stock and is recorded as an expense automatically",
+  "recordAsPurchase": "Record it as a purchase",
+  "chooseBranchTitle": "For which branch?",
+  "openPurchaseInInventory": "View the purchase in the inventory",
+  "payThisExpense": "Pay this expense"
 }

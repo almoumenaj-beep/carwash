@@ -547,7 +547,7 @@
   "sourcePurchase": "مشتريات مخزون",
   "sourcePayroll": "رواتب",
   "materialsExpenseTitle": "هل هذه مواد للمخزون؟",
-  "materialsExpenseHint": "سجّلها من المخزون ← مشتريات جديدة، فتزيد الكمية ويُسجَّل المصروف تلقائياً. تسجيلها هنا لا يزيد المخزون، وتسجيلها في المكانين يحسبها مرتين.",
+  "materialsExpenseHint": "هذه الفئة لمواد المخزون. سجّلها كفاتورة شراء حتى يزيد المخزون ويُسجَّل المصروف تلقائياً؛ تسجيلها هنا لا يزيد المخزون.",
   "openInventory": "فتح المخزون",
   "cancelPayrollPayment": "إلغاء دفع الرواتب",
   "cancelPayrollPaymentConfirm": "يُحذف مصروف هذا الشهر من المصروفات ويرجع المسير مسودة، فتراجعه وتدفعه من جديد. إذا كان المال قد صُرف فعلاً للموظفين فهذا لا يسترده.",
@@ -761,5 +761,14 @@
   "contactAndHoursTitle": "التواصل وأوقات العمل",
   "contactAndHoursHint": "الهاتف والعنوان والخريطة وأوقات العمل",
   "branchesManagedHint": "لكل فرع تواصله وأوقاته وأرصفته في صفحة الفروع",
-  "addBranchHint": "أضف فرعاً آخر عند التوسع"
+  "addBranchHint": "أضف فرعاً آخر عند التوسع",
+  "addWhatTitle": "ماذا تريد أن تسجّل؟",
+  "addOrdinaryExpense": "مصروف عادي",
+  "addOrdinaryExpenseHint": "إيجار، كهرباء، صيانة، أجور… لا يغيّر المخزون",
+  "addMaterialsPurchase": "شراء مواد للمخزون",
+  "addMaterialsPurchaseHint": "يزيد كمية المواد ويُسجَّل مصروفاً تلقائياً",
+  "recordAsPurchase": "سجّلها كفاتورة شراء",
+  "chooseBranchTitle": "لأي فرع؟",
+  "openPurchaseInInventory": "عرض الفاتورة في المخزون",
+  "payThisExpense": "دفع المصروف"
 }

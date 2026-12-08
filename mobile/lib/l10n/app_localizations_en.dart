@@ -1774,7 +1774,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get materialsExpenseHint =>
-      'Record them from Inventory → New purchase: the stock goes up and the expense is recorded for you. Recording them here does not raise the stock, and recording them in both counts them twice.';
+      'This category is for stock materials. Record it as a purchase so the stock goes up and the expense is recorded for you; recording it here does not raise the stock.';
 
   @override
   String get openInventory => 'Open inventory';
@@ -2484,4 +2484,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addBranchHint => 'Add another branch when you expand';
+
+  @override
+  String get addWhatTitle => 'What are you recording?';
+
+  @override
+  String get addOrdinaryExpense => 'Ordinary expense';
+
+  @override
+  String get addOrdinaryExpenseHint => 'Rent, electricity, maintenance, wages… does not change the stock';
+
+  @override
+  String get addMaterialsPurchase => 'Materials for the stock';
+
+  @override
+  String get addMaterialsPurchaseHint => 'Adds to the stock and is recorded as an expense automatically';
+
+  @override
+  String get recordAsPurchase => 'Record it as a purchase';
+
+  @override
+  String get chooseBranchTitle => 'For which branch?';
+
+  @override
+  String get openPurchaseInInventory => 'View the purchase in the inventory';
+
+  @override
+  String get payThisExpense => 'Pay this expense';
 }

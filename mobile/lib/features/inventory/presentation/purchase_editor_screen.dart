@@ -6,11 +6,43 @@ import '../../../core/money/money_format.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
+import '../../auth/domain/me.dart';
 import '../../expenses/data/expenses_repository.dart';
 import '../../expenses/domain/expense.dart';
 import '../../expenses/presentation/expense_widgets.dart';
 import '../data/inventory_repository.dart';
 import '../domain/inventory.dart';
+
+/// Opens a new purchase, first asking for which branch when the user works at several. True once it is saved.
+Future<bool> openNewPurchase(BuildContext context, WidgetRef ref) async {
+  final branches = ref.read(sessionProvider).value?.branches ?? const <BranchSummary>[];
+  var branchId = branches.length == 1 ? branches.single.id : null;
+  if (branches.length > 1) {
+    branchId = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(AppLocalizations.of(context).chooseBranchTitle),
+        children: [
+          for (final branch in branches)
+            SimpleDialogOption(onPressed: () => Navigator.of(context).pop(branch.id), child: Text(branch.name)),
+        ],
+      ),
+    );
+  }
+  if (branchId == null || !context.mounted) {
+    return false;
+  }
+
+  final saved = await Navigator.of(context)
+      .push<bool>(MaterialPageRoute(builder: (_) => PurchaseEditorScreen(branchId: branchId!)));
+  if (saved == true) {
+    ref.invalidate(inventoryItemsProvider);
+    ref.invalidate(purchasesProvider);
+    ref.invalidate(expensesProvider);
+    return true;
+  }
+  return false;
+}
 
 /// Records materials received at [branchId]: each material is chosen with its quantity and unit price and added to a
 /// list, with the supplier and how it was paid, or left owed. Pops with true once saved.

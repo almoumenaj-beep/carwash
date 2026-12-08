@@ -10,6 +10,8 @@ import '../../home/presentation/app_shell.dart';
 import '../../auth/application/session_controller.dart';
 import '../data/expenses_repository.dart';
 import '../domain/expense.dart';
+import '../../inventory/presentation/inventory_screen.dart';
+import '../../inventory/presentation/purchase_editor_screen.dart';
 import 'expense_categories_screen.dart';
 import 'expense_editor_screen.dart';
 import 'expense_widgets.dart';
@@ -60,9 +62,23 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
           anyOf: const [Permissions.expensesCreate],
           child: FloatingActionButton.extended(
             onPressed: () async {
-              final saved = await Navigator.of(context)
-                  .push<bool>(MaterialPageRoute(builder: (_) => const ExpenseEditorScreen()));
-              if (saved == true) {
+              final canPurchase = ref.read(sessionProvider).value?.can(Permissions.inventoryPurchase) ?? false;
+              final purchase = canPurchase
+                  ? await showModalBottomSheet<bool>(
+                      context: context,
+                      showDragHandle: true,
+                      builder: (_) => const _AddWhatSheet(),
+                    )
+                  : false;
+              if (purchase == null || !context.mounted) {
+                return;
+              }
+              final saved = purchase
+                  ? await openNewPurchase(context, ref)
+                  : await Navigator.of(context)
+                            .push<bool>(MaterialPageRoute(builder: (_) => const ExpenseEditorScreen())) ==
+                        true;
+              if (saved) {
                 _refreshAll();
               }
             },
@@ -182,6 +198,42 @@ class _ExpenseList extends ConsumerWidget {
   }
 }
 
+/// Whether the new entry is an ordinary expense (pops false) or materials bought for the stock (pops true).
+class _AddWhatSheet extends StatelessWidget {
+  const _AddWhatSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(l10n.addWhatTitle, style: Theme.of(context).textTheme.titleMedium),
+          ),
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: Text(l10n.addOrdinaryExpense),
+            subtitle: Text(l10n.addOrdinaryExpenseHint),
+            onTap: () => Navigator.of(context).pop(false),
+          ),
+          ListTile(
+            leading: const Icon(Icons.add_shopping_cart),
+            title: Text(l10n.addMaterialsPurchase),
+            subtitle: Text(l10n.addMaterialsPurchaseHint),
+            onTap: () => Navigator.of(context).pop(true),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
 class _ExpenseTile extends ConsumerWidget {
   const _ExpenseTile({required this.expense, required this.onChanged});
 
@@ -215,9 +267,12 @@ class _ExpenseTile extends ConsumerWidget {
       ?expense.description,
     ];
 
+    final fromPurchase = expense.source == 'purchase';
+    final canOpenInventory = ref.watch(sessionProvider).value?.can(Permissions.inventoryView) ?? false;
+
     return ListTile(
       leading: Icon(
-        expense.isPaid ? Icons.receipt_outlined : Icons.schedule,
+        fromPurchase ? Icons.inventory_2_outlined : (expense.isPaid ? Icons.receipt_outlined : Icons.schedule),
         color: expense.isPaid ? null : Theme.of(context).colorScheme.error,
       ),
       title: Text(expense.category.name),
@@ -241,15 +296,55 @@ class _ExpenseTile extends ConsumerWidget {
                 await _run(context, () => repository.delete(expense.id));
               }
             },
-      onTap: expense.isPaid || !canApprove
+      onTap: fromPurchase && canOpenInventory
+          ? () => _purchaseActions(context, pay: !expense.isPaid && canApprove)
+          : expense.isPaid || !canApprove
           ? null
-          : () async {
-              final method = await askPaymentMethod(context);
-              if (method != null && context.mounted) {
-                await _run(context, () => repository.pay(expense.id, method));
-              }
-            },
+          : () => _pay(context, repository),
     );
+  }
+
+  Future<void> _pay(BuildContext context, ExpensesRepository repository) async {
+    final method = await askPaymentMethod(context);
+    if (method != null && context.mounted) {
+      await _run(context, () => repository.pay(expense.id, method));
+    }
+  }
+
+  /// A purchase's expense is paid here or opens the purchase, which is managed from the inventory.
+  Future<void> _purchaseActions(BuildContext context, {required bool pay}) async {
+    final l10n = AppLocalizations.of(context);
+    final openPurchase = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (pay)
+              ListTile(
+                leading: const Icon(Icons.payments_outlined),
+                title: Text(l10n.payThisExpense),
+                onTap: () => Navigator.of(context).pop(false),
+              ),
+            ListTile(
+              leading: const Icon(Icons.inventory_2_outlined),
+              title: Text(l10n.openPurchaseInInventory),
+              onTap: () => Navigator.of(context).pop(true),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (openPurchase == null || !context.mounted) {
+      return;
+    }
+    if (openPurchase) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const InventoryScreen(initialTab: 2)));
+    } else {
+      await _pay(context, ProviderScope.containerOf(context).read(expensesRepositoryProvider));
+    }
   }
 }
 

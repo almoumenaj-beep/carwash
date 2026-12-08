@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/route_permissions.dart';
 import '../../../core/money/money_format.dart';
@@ -10,6 +9,8 @@ import '../../auth/application/session_controller.dart';
 import '../../auth/domain/me.dart';
 import '../data/expenses_repository.dart';
 import '../domain/expense.dart';
+import '../../inventory/data/inventory_repository.dart';
+import '../../inventory/presentation/purchase_editor_screen.dart';
 import 'expense_categories_screen.dart';
 import 'expense_widgets.dart';
 
@@ -201,7 +202,12 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
               onChanged: (id) => id == _newCategory ? _addCategory() : setState(() => _categoryId = id),
             ),
             if (canPurchase &&
-                _categories.any((category) => category.id == _categoryId && isMaterialsCategory(category.name)))
+                _categories.any(
+                  (category) =>
+                      category.id == _categoryId &&
+                      (isMaterialsCategory(category.name) ||
+                          (ref.watch(materialCategoryIdsProvider).value?.contains(category.id) ?? false)),
+                ))
               Card(
                 margin: const EdgeInsets.only(top: 12),
                 color: theme.colorScheme.secondaryContainer,
@@ -216,9 +222,13 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: TextButton.icon(
-                          onPressed: () => context.push('/inventory'),
-                          icon: const Icon(Icons.inventory_2_outlined),
-                          label: Text(l10n.openInventory),
+                          onPressed: () async {
+                            if (await openNewPurchase(context, ref) && context.mounted) {
+                              Navigator.of(context).pop(true);
+                            }
+                          },
+                          icon: const Icon(Icons.add_shopping_cart),
+                          label: Text(l10n.recordAsPurchase),
                         ),
                       ),
                     ],

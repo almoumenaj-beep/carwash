@@ -7,6 +7,17 @@ import '../domain/inventory.dart';
 
 final inventoryRepositoryProvider = Provider<InventoryRepository>((ref) => InventoryRepository(ref.watch(dioProvider)));
 
+/// The expense categories materials are bought under, to tell a materials expense from an ordinary one. Empty for
+/// those who cannot see the inventory.
+final materialCategoryIdsProvider = FutureProvider.autoDispose<Set<String>>((ref) async {
+  try {
+    final items = await ref.watch(inventoryRepositoryProvider).items(null);
+    return {for (final item in items) ?item.expenseCategoryId};
+  } catch (_) {
+    return const {};
+  }
+});
+
 /// Materials with their stock at a branch (null: all of the user's branches).
 final inventoryItemsProvider = FutureProvider.autoDispose.family<List<InventoryItem>, String?>(
   (ref, branchId) => ref.watch(inventoryRepositoryProvider).items(branchId),

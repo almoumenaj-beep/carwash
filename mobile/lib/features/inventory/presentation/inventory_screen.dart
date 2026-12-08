@@ -20,7 +20,10 @@ import 'purchase_editor_screen.dart';
 /// Stock at a branch, with low materials flagged, stock counts, issuing to staff and each material's history; what
 /// left the stock each day; and the purchases received there.
 class InventoryScreen extends ConsumerStatefulWidget {
-  const InventoryScreen({super.key});
+  const InventoryScreen({super.key, this.initialTab = 0});
+
+  /// 2 opens on the purchases.
+  final int initialTab;
 
   @override
   ConsumerState<InventoryScreen> createState() => _InventoryScreenState();
@@ -56,6 +59,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
 
     return DefaultTabController(
       length: 3,
+      initialIndex: widget.initialTab,
       child: Scaffold(
         appBar: AppBar(
           leading: const ShellMenuButton(),
