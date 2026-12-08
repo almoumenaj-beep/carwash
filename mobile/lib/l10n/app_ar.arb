@@ -137,6 +137,8 @@
   "categoryField": "التصنيف",
   "noCategory": "بدون تصنيف",
   "durationField": "المدة (بالدقائق)",
+  "durationRequired": "المدة مطلوبة وأكبر من صفر",
+  "packageDuration": "المدة: {count} دقيقة (مجموع خدمات الباقة)",
   "descriptionField": "الوصف",
   "serviceImage": "صورة صفحة الزبون",
   "chooseServiceImage": "اختيار صورة",

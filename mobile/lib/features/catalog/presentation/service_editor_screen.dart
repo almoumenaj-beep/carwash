@@ -200,7 +200,7 @@ class _ServiceFormState extends ConsumerState<_ServiceForm> {
       'name': _name.text.trim(),
       'service_category_id': _isPackage ? null : _categoryId,
       'description': _description.text.trim().isEmpty ? null : _description.text.trim(),
-      'duration_minutes': int.tryParse(_duration.text.trim()) ?? 0,
+      if (!_isPackage) 'duration_minutes': int.tryParse(_duration.text.trim()) ?? 0,
       'is_addon': _isAddon && !_isPackage,
       'is_package': _isPackage,
       'is_active': _isActive,
@@ -415,6 +415,11 @@ class _ServiceFormState extends ConsumerState<_ServiceForm> {
         onChanged: (_) => setState(() {}),
       ),
       if (_packageItemIds.length >= 2) ...[
+        const SizedBox(height: 12),
+        Text(
+          l10n.packageDuration(_packageItemIds.fold(0, (total, id) => total + (catalog[id]?.durationMinutes ?? 0))),
+          style: theme.textTheme.bodyMedium,
+        ),
         const SizedBox(height: 16),
         Text(l10n.packagePricesSection, style: theme.textTheme.titleSmall),
         for (final size in widget.sizes.where((size) => size.isActive))
@@ -556,16 +561,20 @@ class _ServiceFormState extends ConsumerState<_ServiceForm> {
               ),
               const SizedBox(height: 12),
             ],
-            TextFormField(
-              controller: _duration,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                labelText: l10n.durationField,
-                errorText: _problem?.fieldError('duration_minutes'),
+            // A package takes as long as its services, shown with them; every other service needs its own time.
+            if (!_isPackage) ...[
+              TextFormField(
+                controller: _duration,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  labelText: l10n.durationField,
+                  errorText: _problem?.fieldError('duration_minutes'),
+                ),
+                validator: (value) => (int.tryParse(value?.trim() ?? '') ?? 0) > 0 ? null : l10n.durationRequired,
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
+            ],
             TextFormField(
               controller: _description,
               maxLines: 2,

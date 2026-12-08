@@ -38,7 +38,10 @@ class SaveServiceRequest extends FormRequest
             ],
             'service_category_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('service_categories', 'id')->where('tenant_id', $tenantId)],
             'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
-            'duration_minutes' => ['sometimes', 'integer', 'between:0,1440'],
+            // A package's time is the sum of its services'; every other service needs a time of its own.
+            'duration_minutes' => $this->isPackage()
+                ? ['sometimes', 'integer', 'between:0,1440']
+                : [$creating ? 'required' : 'sometimes', 'integer', 'between:1,1440'],
             'is_addon' => ['sometimes', 'boolean'],
             'is_package' => ['sometimes', 'boolean'],
             'package_discount_type' => ['sometimes', 'nullable', Rule::enum(PackageDiscountType::class)],
@@ -58,5 +61,10 @@ class SaveServiceRequest extends FormRequest
             ],
             'prices.*.price' => ['required', 'integer', 'between:0,100000000'],
         ];
+    }
+
+    private function isPackage(): bool
+    {
+        return $this->has('is_package') ? $this->boolean('is_package') : (bool) $this->route('service')?->is_package;
     }
 }

@@ -79,7 +79,7 @@ class ServiceApiTest extends TestCase
     {
         Sanctum::actingAs($this->owner);
 
-        $this->postJson('/api/v1/services', ['name' => 'Air freshener', 'is_addon' => true, 'prices' => [['price' => 500]]])
+        $this->postJson('/api/v1/services', ['name' => 'Air freshener', 'is_addon' => true, 'duration_minutes' => 2, 'prices' => [['price' => 500]]])
             ->assertCreated()
             ->assertJsonPath('data.is_addon', true)
             ->assertJsonPath('data.prices.0.vehicle_size_id', null)
@@ -92,6 +92,7 @@ class ServiceApiTest extends TestCase
 
         $this->postJson('/api/v1/services', [
             'name' => 'Exterior wash',
+            'duration_minutes' => 20,
             'prices' => [['vehicle_size_id' => $this->sedan->id, 'price' => 2000], ['vehicle_size_id' => $this->sedan->id, 'price' => 1800]],
         ])->assertUnprocessable()->assertJsonValidationErrors('prices');
 

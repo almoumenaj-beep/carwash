@@ -469,6 +469,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get durationField => 'المدة (بالدقائق)';
 
   @override
+  String get durationRequired => 'المدة مطلوبة وأكبر من صفر';
+
+  @override
+  String packageDuration(int count) {
+    return 'المدة: $count دقيقة (مجموع خدمات الباقة)';
+  }
+
+  @override
   String get descriptionField => 'الوصف';
 
   @override

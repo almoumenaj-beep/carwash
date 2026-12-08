@@ -461,6 +461,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get durationField => 'Duration (minutes)';
 
   @override
+  String get durationRequired => 'Enter a time above zero';
+
+  @override
+  String packageDuration(int count) {
+    return 'Time: $count min (the total of its services)';
+  }
+
+  @override
   String get descriptionField => 'Description';
 
   @override

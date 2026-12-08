@@ -914,6 +914,18 @@ abstract class AppLocalizations {
   /// **'Duration (minutes)'**
   String get durationField;
 
+  /// No description provided for @durationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a time above zero'**
+  String get durationRequired;
+
+  /// No description provided for @packageDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Time: {count} min (the total of its services)'**
+  String packageDuration(int count);
+
   /// No description provided for @descriptionField.
   ///
   /// In en, this message translates to:

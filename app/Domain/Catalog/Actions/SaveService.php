@@ -76,6 +76,16 @@ class SaveService
                 $changes[] = 'package_items';
             }
 
+            if ($service->is_package) {
+                $this->timePackage($service);
+            } elseif ($service->wasChanged('duration_minutes')) {
+                Service::query()
+                    ->where('is_package', true)
+                    ->whereHas('packageItems', fn ($query) => $query->whereKey($service->getKey()))
+                    ->get()
+                    ->each(fn (Service $package) => $this->timePackage($package));
+            }
+
             if ($changes !== [] || $event === 'service.created') {
                 $this->auditTrail->record($event, $service, $actor, 'Service saved', [
                     'changed' => $changes,
@@ -144,5 +154,13 @@ class SaveService
         }
 
         return array_values($normalised);
+    }
+
+    /**
+     * A package takes as long as the services it includes, so its time follows theirs.
+     */
+    private function timePackage(Service $package): void
+    {
+        $package->forceFill(['duration_minutes' => (int) $package->packageItems()->sum('services.duration_minutes')])->save();
     }
 }

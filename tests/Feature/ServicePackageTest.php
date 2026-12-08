@@ -67,6 +67,28 @@ class ServicePackageTest extends TestCase
             ->assertJsonPath('data.prices', []);
     }
 
+    public function test_a_package_takes_as_long_as_its_services_and_follows_their_times(): void
+    {
+        $expected = $this->wash->duration_minutes + $this->interior->duration_minutes + $this->freshener->duration_minutes;
+        $packageId = $this->createPackage(['duration_minutes' => 0]);
+
+        $this->getJson("/api/v1/services/{$packageId}")->assertJsonPath('data.duration_minutes', $expected);
+
+        $this->putJson("/api/v1/services/{$this->interior->id}", ['duration_minutes' => 50])->assertOk();
+
+        $this->getJson("/api/v1/services/{$packageId}")->assertJsonPath('data.duration_minutes', $expected + 30);
+    }
+
+    public function test_a_service_needs_a_time_but_a_package_does_not(): void
+    {
+        Sanctum::actingAs($this->owner);
+
+        $this->postJson('/api/v1/services', ['name' => 'Rim polish'])->assertJsonValidationErrors('duration_minutes');
+        $this->postJson('/api/v1/services', ['name' => 'Rim polish', 'duration_minutes' => 0])->assertJsonValidationErrors('duration_minutes');
+        $this->putJson("/api/v1/services/{$this->interior->id}", ['duration_minutes' => 0])->assertJsonValidationErrors('duration_minutes');
+        $this->createPackage();
+    }
+
     public function test_packages_have_their_own_section_so_they_take_no_category(): void
     {
         $category = $this->inTenant(fn () => ServiceCategory::factory()->create());
