@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Domain\Expenses\Actions\ProvisionDefaultExpenseCategories;
 use App\Domain\Identity\Actions\ProvisionDefaultRoles;
 use App\Domain\Identity\Enums\DefaultRole;
 use App\Domain\Identity\Models\Role;
@@ -20,13 +21,14 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      */
-    public function run(ProvisionDefaultRoles $provisionDefaultRoles, TenantContext $tenantContext): void
+    public function run(ProvisionDefaultRoles $provisionDefaultRoles, ProvisionDefaultExpenseCategories $provisionDefaultExpenseCategories, TenantContext $tenantContext): void
     {
         $this->call(PermissionSeeder::class);
 
         $tenant = Tenant::factory()->create(['name' => 'Demo Car Wash', 'slug' => 'demo']);
 
         $provisionDefaultRoles->handle($tenant);
+        $provisionDefaultExpenseCategories->handle($tenant);
 
         $mainBranch = Branch::factory()->for($tenant)->create(['name' => 'Main Branch', 'code' => 'MAIN']);
 

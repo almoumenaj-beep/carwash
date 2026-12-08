@@ -158,6 +158,7 @@ configure_app() {
 
   grep -q '^APP_KEY=.\+' "$ENV_FILE" || artisan key:generate --force
   artisan migrate --force
+  artisan tenants:provision-defaults
 
   local tenants
   tenants="$(mysql -N -B -e "SELECT COUNT(*) FROM \`$SITE\`.tenants")"

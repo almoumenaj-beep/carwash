@@ -197,7 +197,7 @@ class ExpenseApiTest extends TestCase
         $this->assertSame(1, $this->inTenant(fn () => ExpenseCategory::query()->count()));
         $fresh = $this->createTenantWithRoles();
         $this->artisan('tenants:provision-defaults')->assertSuccessful();
-        $this->assertSame(8, $this->app->make(TenantContext::class)->run($fresh, fn () => ExpenseCategory::query()->count()));
+        $this->assertSame(9, $this->app->make(TenantContext::class)->run($fresh, fn () => ExpenseCategory::query()->count()));
         $this->assertSame(0, $this->inTenant(fn () => Expense::query()->count()));
     }
 }

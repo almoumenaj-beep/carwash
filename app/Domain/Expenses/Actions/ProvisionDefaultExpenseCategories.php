@@ -16,8 +16,8 @@ class ProvisionDefaultExpenseCategories
      * @var array<string, list<string>>
      */
     private const DEFAULT_CATEGORIES = [
-        'ar' => ['إيجار', 'كهرباء وماء', 'مواد تنظيف', 'صيانة ومعدات', 'رواتب وأجور', 'نقل ووقود', 'تسويق', 'أخرى'],
-        'en' => ['Rent', 'Electricity and water', 'Cleaning supplies', 'Maintenance and equipment', 'Wages', 'Transport and fuel', 'Marketing', 'Other'],
+        'ar' => ['إيجار', 'كهرباء وماء', 'مواد غسيل وتلميع', 'أدوات ومستلزمات', 'صيانة ومعدات', 'رواتب وأجور', 'نقل ووقود', 'تسويق', 'أخرى'],
+        'en' => ['Rent', 'Electricity and water', 'Washing and polishing supplies', 'Tools and consumables', 'Maintenance and equipment', 'Wages', 'Transport and fuel', 'Marketing', 'Other'],
     ];
 
     public function __construct(private TenantContext $tenantContext) {}

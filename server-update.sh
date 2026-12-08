@@ -144,6 +144,8 @@ update_code() {
   fi
 
   artisan migrate --force >/dev/null || return 1
+  # Defaults added by new versions (roles, expense categories...) reach every car wash; existing data is kept.
+  artisan tenants:provision-defaults >/dev/null || return 1
   artisan storage:link --force >/dev/null 2>&1 || true
   artisan app:version >/dev/null || return 1
   artisan config:cache >/dev/null || return 1
